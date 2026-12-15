@@ -126,7 +126,7 @@ th:first-child{width:25%}td:first-child{font-weight:bold}tr.champ{background:#ff
 .chatHead strong{font-size:17px}.chatHead span{margin-left:12px;color:#5c5c6c;font-size:13px}
 .chatHead button{font:23px/1 Arial;width:30px;height:30px;border-radius:5px}
 #chatLog{flex:1;overflow:auto;overscroll-behavior:contain;padding:15px;min-height:0}
-#chatLog:empty:before{content:"还没有消息，和同事打个招呼吧";display:block;margin:30px 0;text-align:center;color:#666378;font-size:14px}
+#chatLog:not([hidden]):empty:before{content:"还没有消息，和同事打个招呼吧";display:block;margin:30px 0;text-align:center;color:#666378;font-size:14px}
 .msg{display:flex;flex-direction:column;align-items:flex-start;margin-bottom:15px;gap:4px}
 .msg.mine{align-items:flex-end}
 .by{color:#626272;font-size:13px;line-height:1.4}
@@ -224,7 +224,7 @@ th:first-child{width:25%}td:first-child{font-weight:bold}tr.champ{background:#ff
 .work dialog b{color:var(--green)}
 .work #chatBox{--main:#187450;--light:#e6f4ed;--panel:white;--border:#dce3df;border:none;border-left:1px solid var(--edge);border-radius:0;box-shadow:none;right:0;bottom:0;max-height:none}
 .work .chatHead{background:#fff}.work .chatHead strong{font-size:15px;font-weight:600}
-.work #chatLog:empty:before{content:"暂无批注"}
+.work #chatLog:not([hidden]):empty:before{content:"暂无批注"}
 .work .words{border-radius:4px;background:#f2f4f3}.work .mine .words{background:#e6f4ed}
 .work .by{font-size:13px;color:#626e68}
 .work .chatMeta{font-size:12px;color:#67716b}
@@ -1127,7 +1127,7 @@ const symbol=['←','↑','↓','→']
 const slotNames=['工位 1','工位 2','工位 3','工位 4']
 const soundIcon=m=>'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 8h5l6-5v18l-6-5H2Z"/><path d="'+(m?'M16 9l6 6m-6 0l6-6':'M16 8q4 4 0 8m3-11q7 7 0 14')+'" stroke="currentColor" fill="none" stroke-width="2.3"/></svg>'
 const icons=['M2 3h20v14H2zM8 21h8M12 17v4M6 12l4-4 3 3 5-5','M5 2h10l4 4v16H5zM14 2v6h5M8 12h8M8 16h6','M3 18h18l-2-4V9a7 7 0 0 0-14 0v5zM10 21h4M2 3l-1 3M22 3l1 3']
-let game=null,me=0,control=null,offset=0,code='',mode='data',screen='',picks=[],typed=[],lastKey='',lastRev=0,locked=false,signal='',muted=true,ac=null,timer,nickname='',joinCode='',leaving=false
+let game=null,me=0,control=null,offset=0,code='',mode='data',screen='home',picks=[],typed=[],lastKey='',lastRev=0,locked=false,signal='',muted=true,ac=null,timer,nickname='',joinCode='',leaving=false
 
 // A persistent conversation pane keeps drafts and focus independent of phase changes.
 let office=document.documentElement.classList.contains('work'),sheetTab=0,unread=0,seenSeq=0,chatCount=0
@@ -1272,7 +1272,7 @@ async function recoveryLink(i){
 }
 function invitationURL(){
  const url=location.protocol==='file:'?'https://lawleit94-cloud.github.io/lawleit/':location.href.split('#')[0].split('?')[0]
- return url+(office?'?view=sheet':'?view=arcade')+'&v=4#'+code
+ return url+(office?'?view=sheet':'?view=arcade')+'&v=4.1#'+code
 }
 let chatCollapsed=false
 function chatWide(){return matchMedia('(min-width:1000px)').matches}
