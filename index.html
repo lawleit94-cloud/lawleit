@@ -492,11 +492,18 @@ async function cable(code,onmsg,onstatus){
   let ping=setInterval(()=>{
    if(ws.readyState===1){if(Date.now()-last>42000)ws.close();else ws.send(packet(192))}
   },14000)
-  ws.onerror=()=>ws.close()
-  ws.onclose=()=>{
+  ws.onerror=event=>{
+   // Some clients synchronously report another error when closing during a handshake.
+   if(event.error?.message)console.warn('Relay unavailable',url,event.error.message)
+   if(ws.readyState===1)ws.close()
+   clean()
+  }
+  function clean(){
+   if(!pending.has(ws))return
    clearTimeout(limit);clearInterval(ping);sockets.delete(ws);pending.delete(ws);notify()
    if(alive)setTimeout(()=>dial(url),3800+dice(1700))
   }
+  ws.onclose=clean
  }
  dial('wss://broker.emqx.io:8084/mqtt');dial('wss://test.mosquitto.org:8081/mqtt')
  return {send,close(){alive=false;for(let ws of pending)ws.close();sockets.clear()}}
