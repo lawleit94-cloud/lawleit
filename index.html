@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#24235e">
 <meta name="referrer" content="no-referrer">
-<title>金币银币不如奋斗币 · 摸鱼街机厅</title>
+<title>项目进度跟踪表</title>
+<link id="pageIcon" rel="icon" href="data:,">
+<script data-view="initial">
+try{
+ var selectedView=new URLSearchParams(location.search).get('view')
+ if(selectedView==='sheet'||(!selectedView&&localStorage.getItem('work-view')==='sheet'))document.documentElement.classList.add('work')
+}catch{}
+</script>
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;--ink:#191633;--paper:#fff9e7;--sun:#ffcf42;--cyan:#6eebdb;--muted:#635d7c;--line:#ddd4ce;--purple:#4a3a8a}
 html,body{margin:0;min-height:100%;background:#1b183d;color:#fff;font:16px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
@@ -107,13 +114,159 @@ th:first-child{width:25%}td:first-child{font-weight:bold}tr.champ{background:#ff
  #menu{flex-direction:row;justify-content:center;width:auto;bottom:0;top:76%;gap:18px}#menu .btn{font-size:16px;width:145px;min-height:43px;padding:6px 4px 10px;border-width:3px}
  .smallplay{white-space:nowrap;font-size:14px}#stage{padding-top:54px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.doc{display:none}
+.tools #viewSwap,.tools #chatToggle{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;aspect-ratio:auto;padding:0 13px;font-family:inherit;font-size:15px;line-height:1.2;font-weight:700;white-space:nowrap}
+.tools #viewSwap kbd{font:12px monospace;opacity:.8;border:1px solid;padding:2px 4px;border-radius:4px}
+.tools #chatToggle svg{width:18px;height:18px}
+#badge{display:block;position:absolute;right:-7px;top:-7px;background:#cc3e4c;color:white;min-width:18px;padding:2px 5px;border-radius:12px;font:700 12px/15px system-ui}
+#chatBox{--main:#493897;--light:#e7e3ff;--panel:#fffcf3;--border:#d8d1d9;position:fixed;top:calc(4vh + 56px);bottom:22px;right:2%;width:min(346px,94%);max-height:780px;display:flex;flex-direction:column;background:var(--panel);color:var(--ink);border:3px solid #17132c;border-radius:14px;box-shadow:0 6px #141029,0 12px 40px #15132935;z-index:4;overflow:hidden;font:15px/1.5 "Microsoft YaHei","PingFang SC",sans-serif}
+.chatHead,.chatMeta,.compose{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chatHead{border-bottom:1px solid var(--border);padding:12px 14px;background:var(--light)}
+.chatHead strong{font-size:17px}.chatHead span{margin-left:12px;color:#5c5c6c;font-size:13px}
+.chatHead button{font:23px/1 Arial;width:30px;height:30px;border-radius:5px}
+#chatLog{flex:1;overflow:auto;overscroll-behavior:contain;padding:15px;min-height:0}
+#chatLog:empty:before{content:"还没有消息，和同事打个招呼吧";display:block;margin:30px 0;text-align:center;color:#666378;font-size:14px}
+.msg{display:flex;flex-direction:column;align-items:flex-start;margin-bottom:15px;gap:4px}
+.msg.mine{align-items:flex-end}
+.by{color:#626272;font-size:13px;line-height:1.4}
+.words{max-width:91%;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 12px;border-radius:3px 12px 12px 12px;background:#efece7}
+.mine .words{background:var(--light);border-radius:12px 3px 12px 12px}
+.pendingMsg .words{opacity:.67}
+#chatForm{border-top:1px solid var(--border);padding:12px 12px max(12px,env(safe-area-inset-bottom));background:white}
+#message{flex:1;min-width:0;resize:none;width:100%;border:none;background:transparent;color:#223235;padding:4px;font-size:16px;font-family:inherit;line-height:1.5;outline:none}
+.compose{align-items:flex-end;border:1px solid var(--border);border-radius:7px;padding:5px}.compose:focus-within{border-color:var(--main);box-shadow:0 0 0 1px var(--main)}
+#post,#jump{padding:7px 14px;border-radius:6px;color:white;background:var(--main);font-weight:600;font-size:14px}
+#jump{position:absolute;right:16px;bottom:135px}
+.chatMeta{margin-top:8px;color:#69667a;font-size:12px}
+#chatLog+button{box-shadow:0 1px 5px #0002}
+@media(min-width:1000px){body.withChat #stage{margin-right:calc(346px + 2%)}}
+@media(max-width:999px){
+ #chatBox{top:auto;bottom:0;right:0;height:min(62dvh,530px);width:min(410px,100%);border-radius:14px 14px 0 0;box-shadow:0 -8px 26px #0003}
+}
+@media(max-width:620px){
+ .tools #viewSwap,.tools #chatToggle{padding:0 8px;font-size:14px;gap:4px}
+ .tools #viewSwap kbd,.tools #chatToggle svg{display:none}
+ body:not(.home) .brand{font-size:0;gap:0}body.home .brand{font-size:14px}
+}
+@media(max-width:400px){body.home .brand{font-size:0;gap:0}.tools{gap:5px}}
+
+/* Progress sheet */
+.work{color-scheme:light;--green:#187450;--grid:#dce2e0;--soft:#f5f7f6;--edge:#cfd7d4;--ink:#28342f;background:white}
+.work body,.work body.home{font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);background:white;overflow:hidden;min-height:0;height:100vh;height:100dvh}
+.work body:before,.work .brand,.work #sound,.work #start,.work #town{display:none!important}
+.work *{animation:none!important;transition:none!important;letter-spacing:normal}
+.work button{font-weight:500}.work button:hover,.work button:active{filter:none;transform:none}
+.work header{position:relative;inset:0;height:57px;padding:0 19px;border-bottom:1px solid var(--edge);background:#fff;pointer-events:auto;gap:10px}
+.work .doc{display:flex;align-items:center;gap:10px;font-size:17px;min-width:0}
+.work .doc strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:600}
+.work .doc svg{flex:none}
+.work .tools{gap:8px;align-items:center}
+.work .tools button,.work .tools #chatToggle,.work .tools #viewSwap,.work .op,.work .choice button{
+ display:inline-flex;align-items:center;justify-content:center;min-height:30px;width:auto;height:auto;aspect-ratio:auto;gap:6px;border:1px solid #c9d3ce;box-shadow:none;border-radius:4px;background:#fff;color:#33433c;font:500 14px/1.35 "Microsoft YaHei",sans-serif;padding:6px 13px;max-width:100%}
+.work .tools #viewSwap,.work .tools button[data-a=help]{border-color:transparent}
+.work .tools button[data-a=help]{padding:0;min-height:24px;width:24px;border:1px solid #96a39d;border-radius:50%;font-size:15px}
+.work .tools #viewSwap kbd{font-size:12px;border:0;color:#79817d}
+.work .tools button:hover,.work .tools #viewSwap:hover,.work .tools #chatToggle:hover,.work .op:hover,.work .choice button:hover{background:#ecf4ef}
+.work .tools #chatToggle[aria-expanded=true]{background:#e5f4ec;color:#0c6f49;border-color:#8abb9f}
+.work #badge{min-width:16px;line-height:13px;font-size:11px;right:-4px;top:-5px}
+.work #stage{margin:0;padding:0;display:block;min-height:0;height:calc(100% - 57px)}
+.work #workbook{display:flex;flex-direction:column;height:100%;background:#fff}
+.work .formula,.work .tabs,.work .sheetInfo{display:flex;align-items:center;flex:none;background:var(--soft)}
+.work .formula{height:38px;border-bottom:1px solid #ccd5d2;padding:5px 10px;color:#414d48;gap:12px}
+.work .formula b{border-right:1px solid var(--edge);min-width:72px;text-align:center;font-weight:400;font-family:Consolas,monospace}
+.work .formula i{font:italic 17px Georgia;color:#74827c}
+.work #fx{padding:1px 10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #dde3e0;background:white;border-radius:3px;height:26px;line-height:23px}
+.work .sheetBody{flex:1;overflow:auto;min-height:0}
+.work table{border-collapse:separate;border-spacing:0;text-align:center;border:0;margin:0;font-size:14px;line-height:1.5}
+.work #cells th,.work #cells td{border:0;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);padding:6px 7px;height:33px;color:var(--ink);font-weight:400;text-overflow:ellipsis;overflow:hidden}
+.work #cells th{width:auto;height:27px;padding:3px 0;background:#f2f4f3;color:#66756f;font:13px/1.3 Arial,sans-serif;user-select:none}
+.work #cells thead th{position:sticky;top:0;z-index:1;border-color:#cfd6d2}
+.work #cells td{white-space:normal;overflow-wrap:anywhere;cursor:cell}
+.work #cells .sheetHeading td{font-size:19px;font-weight:600;height:54px;color:#1c362c;box-shadow:inset 0 -2px var(--green)}
+.work #cells .headCells td{color:#2f4940;background:#edf3ef;font-weight:600;height:36px}
+.work #cells td.field{background:#f7f9f8;font-weight:500;color:#4d5d56}
+.work #cells td.value{text-align:left;padding:7px 16px}
+.work #cells td.stateVal{color:#146c48}
+.work #cells .focusRow td{color:#125f3f;background:#f2faf5}
+.work #cells .blank td{height:29px;padding:0}
+.work #cells td.chosen{outline:2px solid var(--green);outline-offset:-2px}
+.work #cells small{font-size:13px;color:#606e68}
+.work input{max-width:100%;width:330px;border:1px solid #b9c9c1;background:white;border-radius:3px;font-size:15px;font-weight:400;padding:6px 9px}
+.work input[type=time],.work input[type=number]{width:134px;margin-right:8px}
+.work input:focus-visible,.work button:focus-visible{outline:2px solid #288257;outline-offset:1px}
+.work input::placeholder{color:#73817c;font-size:14px}
+.work .actions,.work .choice{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.work .choice button[aria-pressed=true]{background:#e4f5eb;box-shadow:inset 0 0 0 1px var(--green);border-color:var(--green);color:#126443}
+.work .primary,.work .primary:hover{background:var(--green);color:white;border-color:#146540}
+.work .mini{color:var(--green);min-height:20px;border:none;background:none;font-size:13px;padding:2px 6px;margin-left:8px}
+.work .sheetCode{font:600 16px Consolas,monospace}
+.work .digits{display:flex;align-items:center}
+.work .digits b,.work .keycap{display:inline-grid;place-items:center;font:500 17px/1.1 Consolas,monospace;border:1px solid var(--edge);width:clamp(24px,5vw,62px);height:36px}
+.work .digits b+b{border-left:0}
+.work .digits .passed{background:#e3f3eb;color:#20714f}
+.work .digits .now{outline:2px solid var(--green);outline-offset:-2px}
+.work .keycap{width:54px;height:40px}
+.work .tabs{height:43px;border-top:1px solid var(--edge);padding:0 14px;white-space:nowrap}
+.work .tabs>.op{border:0;border-right:1px solid var(--edge);border-radius:0;padding:0 19px;height:100%;background:none}
+.work .tabs>.selected{color:var(--green);font-weight:600;background:white;box-shadow:inset 0 -3px var(--green)}
+.work .sheetEnd{margin-left:auto;display:flex;align-items:center;gap:7px}
+.work .sheetEnd button{font-size:13px}
+.work .sheetInfo{font-size:12px;min-height:26px;border-top:1px solid var(--edge);justify-content:space-between;padding:3px 18px max(3px,env(safe-area-inset-bottom));color:#596963;background:#fafbfb}
+.work #link{margin:0 10px;color:#936125;font-size:13px;white-space:normal;overflow:hidden;text-overflow:ellipsis}
+.work #toast{color:#fff;border:none;background:#35463f;border-radius:4px;bottom:80px}
+.work dialog{background:white;border:1px solid var(--edge);border-radius:9px;box-shadow:0 12px 40px #1112;padding:22px}
+.work dialog::backdrop{background:#1c282543}
+.work dialog h2{font-size:21px;font-weight:600}
+.work dialog p{font-size:15px;font-weight:400}
+.work dialog .btn{font-size:15px;padding:7px 10px;border:1px solid var(--edge);box-shadow:none;min-height:39px;background:white;border-radius:5px}
+.work dialog .gold{background:var(--green);color:white}
+.work dialog b{color:var(--green)}
+.work #chatBox{--main:#187450;--light:#e6f4ed;--panel:white;--border:#dce3df;border:none;border-left:1px solid var(--edge);border-radius:0;box-shadow:none;right:0;bottom:0;max-height:none}
+.work .chatHead{background:#fff}.work .chatHead strong{font-size:15px;font-weight:600}
+.work #chatLog:empty:before{content:"暂无批注"}
+.work .words{border-radius:4px;background:#f2f4f3}.work .mine .words{background:#e6f4ed}
+.work .by{font-size:13px;color:#626e68}
+.work .chatMeta{font-size:12px;color:#67716b}
+@media(min-width:1000px){
+ .work body.withChat #stage{margin-right:340px}
+ .work #chatBox{width:340px;top:57px}
+}
+@media(max-width:999px){
+ .work #chatBox{top:auto;height:min(65dvh,570px);border-top:1px solid var(--edge);box-shadow:0 -6px 22px #152f2917}
+}
+@media(max-width:660px){
+ .work header{padding:0 10px;gap:5px;height:51px}
+ .work .doc{font-size:15px;gap:6px}.work .doc svg{width:20px}
+ .work .tools{gap:4px}.work .tools #chatToggle,.work .tools #viewSwap{font-size:13px;padding:4px 7px}
+ .work .tools #chatToggle svg,.work .tools #viewSwap kbd{display:none}
+ .work #stage{height:calc(100% - 51px)}
+ .work #cells col:first-child{width:25px!important}
+ .work #cells th,.work #cells td{font-size:13px;padding:5px 2px}
+ .work #cells td.value{padding:8px}
+ .work #cells .sheetHeading td{font-size:17px;height:44px}
+ .work .op,.work .choice button{font-size:14px;padding:6px 8px;min-height:36px}
+ .work .choice,.work .actions{gap:6px}
+ .work .actions .keycap{width:20%}
+ .work .digits b{width:11%;min-width:0;padding:0}
+ .work .tabs{height:auto;flex-wrap:wrap;padding:0 4px;min-height:39px}
+ .work .tabs>.op{padding:0 8px;font-size:13px;min-height:38px}
+ .work .sheetEnd{gap:0}.work .sheetEnd button{border:none;padding:3px 6px;background:none}
+ .work #link:not(:empty){width:100%;order:3;padding:3px 0}
+ .work #cells .mini{margin:0;font-size:12px;min-height:20px}
+ .work input{font-size:16px}
+}
+</style>
 </head>
 <body class="home">
 <canvas id="town" aria-hidden="true"></canvas>
 <header>
 <div class="brand"><svg width="34" height="29" viewBox="0 0 26 22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffcc4a" d="M3 4h20v2h2v12h-3v2h-3v-2h-2v-2H9v2H7v2H3v-2H1V6h2z"/><path fill="#fff3ad" d="M4 4h18v2H4z"/><path fill="#bb5328" d="M1 16h2v2h4v2H3v-2H1zm18 2h4v-2h2v2h-2v2h-4z"/><path fill="#231633" d="M6 7h2v2h2v2H8v2H6v-2H4V9h2zm9 3h3v3h-3zm4-3h3v3h-3z"/></svg>摸鱼街机厅</div>
-<div class="tools"><button data-a="sound" id="sound" aria-label="音效" title="音效"></button><button data-a="help" aria-label="玩法说明" title="玩法说明">?</button></div>
+<div class="doc"><svg width="25" height="25" viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="4" fill="#188459"/><path stroke="#fff" stroke-width="1.4" d="M5 6h14v12H5zM5 10h14M5 14h14M10 6v12"/></svg><strong>项目进度跟踪表</strong></div>
+<div class="tools">
+<button id="viewSwap" data-a="swap" title="切换视图（F2）" aria-keyshortcuts="F2"><span id="swapword">办公模式</span><kbd>F2</kbd></button>
+<button id="chatToggle" data-a="chat" aria-expanded="false" aria-controls="chatBox" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-6 4v-4H4a1 1 0 0 1-1-1V5z"/><path d="M7 9h10m-10 4h6"/></svg><span id="chatLabel">聊天</span><i id="badge" hidden></i></button>
+<button data-a="sound" id="sound" aria-label="音效" title="音效"></button><button data-a="help" aria-label="玩法说明" title="玩法说明">?</button></div>
 </header>
 <main id="start">
 <h1><canvas id="title" aria-label="金币银币不如奋斗币">金币银币不如奋斗币</canvas></h1>
@@ -128,6 +281,15 @@ th:first-child{width:25%}td:first-child{font-weight:bold}tr.champ{background:#ff
 </main>
 <main id="stage" hidden></main>
 <div id="toast" role="status" aria-live="polite"></div>
+<aside id="chatBox" hidden aria-label="成员消息">
+ <div class="chatHead"><div><strong id="chatTitle">房间聊天</strong><span id="chatPeople"></span></div><button data-a="chat" aria-label="收起" title="收起（Esc）">×</button></div>
+ <div id="chatLog" role="log" aria-live="polite" aria-relevant="additions"></div>
+ <button id="jump" data-a="jump" hidden>查看新消息</button>
+ <form id="chatForm">
+  <div class="compose"><textarea id="message" rows="2" aria-label="发送给当前成员" placeholder="输入消息…" maxlength="360" autocomplete="off"></textarea><button id="post" type="submit">发送</button></div>
+  <div class="chatMeta"><span id="chatStatus">仅当前成员可见</span><span id="charCount">0 / 180</span></div>
+ </form>
+</aside>
 <dialog id="modal"></dialog>
 <script>
 'use strict';
@@ -259,7 +421,7 @@ function plant(x,y,k=1){
  box(-6,-8,13,8,'#f27355');box(-7,-10,15,4,'#ffc375');r(-4,-6,2,4,'#ffb774');ctx.restore()
 }
 function skyline(){
- let b=bg.getBoundingClientRect();let s=Math.max(1.05,Math.min(b.height/302,b.width/228));
+ let b=bg.getBoundingClientRect();if(b.width<2||b.height<2){layer=null;return}let s=Math.max(1.05,Math.min(b.height/302,b.width/228));
  W=bg.width=Math.round(b.width/s);H=bg.height=Math.round(b.height/s);
  ground=Math.round(H*(W/H<.9?.682:.707));span=Math.min(83,Math.floor((W-10)/4));sy=Math.min(1.32,Math.max(.96,span/66))
  layer=document.createElement('canvas');layer.width=W;layer.height=H;ctx=layer.getContext('2d');seed=181
@@ -327,7 +489,7 @@ function renderTown(t){
   ctx.restore()
  }
 }
-function animate(t){if(!document.hidden&&document.body.classList.contains('home')&&t-lastArt>72){lastArt=t;renderTown(t)}requestAnimationFrame(animate)}
+function animate(t){if(!document.hidden&&!document.documentElement.classList.contains('work')&&document.body.classList.contains('home')&&t-lastArt>72){lastArt=t;renderTown(t)}requestAnimationFrame(animate)}
 let lastArt=0
 drawLogo();skyline();renderTown(0);requestAnimationFrame(animate)
 window.addEventListener('resize',()=>{skyline();renderTown(performance.now())})
@@ -509,6 +671,106 @@ async function cable(code,onmsg,onstatus){
  return {send,close(){alive=false;for(let ws of pending)ws.close();sockets.clear()}}
 }
 // The host resolves all game actions. Peers retry until a response arrives.
+
+// Chat uses independent ephemeral keys for each admitted participant.
+// Game state and periodic presence packets never carry message text.
+const chatText=v=>typeof v==='string'?Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').trim()).slice(0,180).join(''):''
+const pack64=b=>btoa(String.fromCharCode(...new Uint8Array(b)))
+const unpack64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+function conversation(id,host,send,person,handler){
+ let active=true,publicKey='',serial=0,log=[],waiting=[],lastTry=0,origin=''
+ const channels=new Map(),recent=new Map(),ec={name:'ECDH',namedCurve:'P-256'}
+ const ready=crypto.subtle.generateKey(ec,false,['deriveKey']).then(async pair=>{
+  publicKey=pack64(await crypto.subtle.exportKey('raw',pair.publicKey))
+  return pair.privateKey
+ }).catch(()=>null)
+ function publish(){
+  if(active)handler.chat?.(log.map(x=>({...x,mine:x.sender===id})),waiting.map(x=>({...x,mine:true,pending:true})))
+ }
+ async function bind(peer,raw,cursor=0,replace=false){
+  if(!active||typeof raw!=='string'||raw.length!==88||!peer||peer===id)return
+  let link=channels.get(peer)
+  if(link?.raw===raw){
+   if(host&&link.key&&Number.isInteger(cursor)&&cursor<serial)flush(peer,cursor)
+   return
+  }
+  if(link&&!replace)return
+  if(!host){if(origin&&origin!==peer)return;origin=peer}
+  link={raw,floor:serial,key:null};channels.set(peer,link)
+  try{
+   const pub=await crypto.subtle.importKey('raw',unpack64(raw),ec,false,[])
+   link.key=await crypto.subtle.deriveKey({name:'ECDH',public:pub},await ready,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+   if(active&&channels.get(peer)===link){if(host)flush(peer,cursor,true);else retry(true)}
+  }catch{if(channels.get(peer)===link)channels.delete(peer)}
+ }
+ async function mail(peer,data){
+  const link=channels.get(peer)
+  if(!link?.key||!active)return
+  try{
+   const iv=crypto.getRandomValues(new Uint8Array(12)),additionalData=enc.encode(id+'/'+peer)
+   const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData},link.key,enc.encode(JSON.stringify(data)))
+   if(active&&channels.get(peer)===link)send({type:'chat',from:id,to:peer,box:pack64(joinBytes(iv,new Uint8Array(bytes)))})
+  }catch{}
+ }
+ function flush(peer,since,force=false){
+  const link=channels.get(peer)
+  if(!link?.key)return
+  const floor=Math.max(link.floor,serial-log.length)
+  const items=log.filter(x=>x.seq>Math.max(floor,since)).slice(0,6)
+  if(items.length||force||since<floor)mail(peer,{floor,items})
+ }
+ function accept(sender,mid,text){
+  const p=person(sender)
+  if(!p||!text||!/^\w{16}$/.test(mid))return false
+  const k=sender+'/'+mid
+  if(recent.has(k)){if(sender!==id)flush(sender,recent.get(k)-1);return true}
+  const item={seq:++serial,sender,mid,text,name:p.name,at:Date.now()}
+  recent.set(k,serial);if(recent.size>200)recent.delete(recent.keys().next().value)
+  log.push(item);if(log.length>50)log.shift()
+  publish()
+  for(let key of channels.keys())flush(key,serial-1)
+  return true
+ }
+ async function receive(m){
+  if(!active||m.to!==id||typeof m.box!=='string'||m.box.length>11500)return
+  const link=channels.get(m.from)
+  if(!link?.key)return
+  try{
+   const a=unpack64(m.box),additionalData=enc.encode(m.from+'/'+id)
+   const data=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12),additionalData},link.key,a.slice(12))))
+   if(!active||channels.get(m.from)!==link)return
+   if(host){if(typeof data.mid==='string')accept(m.from,data.mid,chatText(data.text));return}
+   if(!Array.isArray(data.items)||!Number.isSafeInteger(data.floor))return
+   serial=Math.max(serial,data.floor)
+   let dirty=false
+   for(const x of data.items){
+    if(!Number.isSafeInteger(x.seq)||x.seq!==serial+1)continue
+    const text=chatText(x.text)
+    if(!text||!Number.isFinite(x.at))continue
+    serial=x.seq;dirty=true
+    log.push({...x,text,name:cleanName(x.name)})
+    if(log.length>50)log.shift()
+    if(x.sender===id)waiting=waiting.filter(w=>w.mid!==x.mid)
+   }
+   if(dirty){publish();retry(true)}
+  }catch{}
+ }
+ function retry(now=false){
+  if(host||!active||!waiting.length||!channels.get(origin)?.key)return
+  if(now||Date.now()-lastTry>1250){lastTry=Date.now();mail(origin,waiting[0])}
+ }
+ return {
+  hello:()=>({chatKey:publicKey,cursor:serial}),bind,receive,retry,
+  say(value){
+   const text=chatText(value),mid=hex(8)
+   if(!active||!text||waiting.length>=8)return false
+   if(host)return accept(id,mid,text)
+   waiting.push({mid,text,at:Date.now()});publish();retry(waiting.length===1);return true
+  },
+  forget(peer){channels.delete(peer)},
+  dispose(){active=false;channels.clear();recent.clear();waiting=[];log=[]}
+ }
+}
 function roomController(code,host,name,mode,handler){
  const storeKey='ot-player:'+code
  let id=hex(12)
@@ -516,18 +778,20 @@ function roomController(code,host,name,mode,handler){
  let keys=[id],lastSeen=[Date.now()],acks={},blocked=new Set(),msg=null,link,stopped=false
  let connected=false,lastPacket=0,started=Date.now(),seq=0,latest=-1,server,ref,joined=false
  function send(m){if(link)link.send(m)}
+ const chat=conversation(id,host,send,who=>server?.players[keys.indexOf(who)],handler)
  function state(){
-  send({type:'state',s:server,keys,seq:++seq,acks,time:Date.now()})
+  send({type:'state',s:server,keys,seq:++seq,acks,time:Date.now(),chatKey:chat.hello().chatKey})
  }
  function local(){handler.show(JSON.parse(JSON.stringify(server)),0,0);state()}
  function kick(i){
   if(!host||i<1||!keys[i]||server.phase!=='lobby')return
-  let key=keys[i];blocked.add(key);send({type:'removed',key})
+  let key=keys[i];blocked.add(key);chat.forget(key);send({type:'removed',key})
   keys.splice(i,1);lastSeen.splice(i,1);server.players.splice(i,1);delete acks[key]
   ref.update()
  }
  function message(m){
   if(stopped)return
+  if(m?.type==="chat"){chat.receive(m);return}
   if(host){
    if(!m||m.type!=='player'||typeof m.id!=='string'||!/^[a-f0-9]{24}$/.test(m.id))return
    let i=keys.indexOf(m.id)
@@ -538,10 +802,11 @@ function roomController(code,host,name,mode,handler){
     i=keys.length;keys.push(m.id);lastSeen.push(Date.now())
     let n=cleanName(m.name)||avatars[i]
     if(server.players.some(p=>p.name===n))n=Array.from(n).slice(0,6).join('')+'·'+(i+1)
-    server.players.push({name:n,online:true,ready:false});ref.update();return
+    server.players.push({name:n,online:true,ready:false});chat.bind(m.id,m.chatKey,m.cursor);ref.update();return
    }
    if(i===0)return
    if(m.leave){if(server.phase==='lobby'){kick(i);setTimeout(()=>blocked.delete(m.id),3500);}else {lastSeen[i]=0;server.players[i].online=false;ref.update()}return}
+   chat.bind(m.id,m.chatKey,m.cursor,!server.players[i].online||m.need===true)
    lastSeen[i]=Date.now()
    if(!server.players[i].online){server.players[i].online=true;ref.update()}
    if(m.action&&typeof m.mid==='string'&&m.mid!==acks[m.id]){
@@ -550,7 +815,7 @@ function roomController(code,host,name,mode,handler){
     state()
    }else if(m.need)state()
   }else if(m.type==='state'&&Array.isArray(m.keys)&&m.keys.includes(id)&&m.seq>latest){
-   latest=m.seq;lastPacket=Date.now();joined=true
+   latest=m.seq;lastPacket=Date.now();joined=true;chat.bind(m.keys[0],m.chatKey)
    if(m.acks?.[id]===msg?.mid)msg=null
    if(msg&&(msg.phase!==m.s.phase||msg.round!==m.s.round||msg.turn!==m.s.turn))msg=null
    handler.show(m.s,m.keys.indexOf(id),Date.now()-m.time)
@@ -565,25 +830,26 @@ function roomController(code,host,name,mode,handler){
     if(i&&p.online&&Date.now()-lastSeen[i]>17000){p.online=false;p.ready=false;ref.update()}
    })
    if(server.players.length>1)state()
-  }else send({type:'player',id,name,need:!joined||Date.now()-lastPacket>5200,...msg})
+  }else send({type:'player',id,name,...chat.hello(),need:!joined||Date.now()-lastPacket>5200,...msg})
  }
  if(host){server=createGame(mode,name,false);ref=referee(server,local);local()}
  cable(code,message,n=>{connected=n>0;if(connected)heartbeat()}).then(c=>{link=c;if(stopped)c.close()}).catch(e=>handler.error(e.message))
  let slow=setInterval(heartbeat,2900),fast=setInterval(()=>{
   if(host)ref.tick()
   else if(msg)heartbeat()
+  chat.retry()
   const elapsed=Date.now()-(lastPacket||started)
   handler.signal(connected&&(host||joined&&elapsed<9500),elapsed)
  },700)
  return {
-  kick,
+  kick,say:chat.say,
   act(action,s){
    if(host)return ref.act(0,action)
    msg={action,mid:hex(8),phase:s.phase,turn:s.turn,round:s.round}
    heartbeat()
   },
   close(){
-   stopped=true;clearInterval(slow);clearInterval(fast)
+   stopped=true;chat.dispose();clearInterval(slow);clearInterval(fast)
    send(host?{type:'close'}:{type:'player',id,leave:true})
    setTimeout(()=>link?.close(),250)
   }
@@ -603,9 +869,281 @@ const slotNames=['工位 1','工位 2','工位 3','工位 4']
 const soundIcon=m=>'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 8h5l6-5v18l-6-5H2Z"/><path d="'+(m?'M16 9l6 6m-6 0l6-6':'M16 8q4 4 0 8m3-11q7 7 0 14')+'" stroke="currentColor" fill="none" stroke-width="2.3"/></svg>'
 const icons=['M2 3h20v14H2zM8 21h8M12 17v4M6 12l4-4 3 3 5-5','M5 2h10l4 4v16H5zM14 2v6h5M8 12h8M8 16h6','M3 18h18l-2-4V9a7 7 0 0 0-14 0v5zM10 21h4M2 3l-1 3M22 3l1 3']
 let game=null,me=0,control=null,offset=0,code='',mode='data',screen='',picks=[],typed=[],lastKey='',lastRev=0,locked=false,signal='',muted=true,ac=null,timer,nickname='',joinCode='',leaving=false
-function toast(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3200)}
+
+// A persistent conversation pane keeps drafts and focus independent of phase changes.
+let office=document.documentElement.classList.contains('work'),sheetTab=0,unread=0,seenSeq=0,chatCount=0
+const chatBox=$('chatBox'),chatLog=$('chatLog'),draft=$('message')
+function chatScroll(){chatLog.scrollTop=chatLog.scrollHeight;$('jump').hidden=true}
+function chatBadge(){
+ $('badge').hidden=unread===0;$('badge').textContent=unread>99?'99+':String(unread)
+}
+function openChat(show){
+ if(show&&(!game||game.solo))return
+ chatBox.hidden=!show
+ $('chatToggle').setAttribute('aria-expanded',String(show))
+ document.body.classList.toggle('withChat',show)
+ if(show){
+  unread=0;chatBadge();chatScroll()
+  if(!matchMedia('(pointer:coarse)').matches&&game?.phase!=='defend')draft.focus({preventScroll:true})
+ }else if(chatBox.contains(document.activeElement))document.activeElement.blur()
+}
+function chatMeta(){
+ let active=!!game&&!game.solo
+ $('chatToggle').hidden=!active
+ if(!active){openChat(false);return}
+ $('chatPeople').textContent=game.players.filter(p=>p.online).length+' / 4 在线'
+ $('chatLabel').textContent=office?'批注':'聊天'
+ $('chatTitle').textContent=office?'协作批注':'房间聊天'
+ draft.placeholder=office?'添加批注…':'输入消息…'
+ draftHint()
+}
+function draftHint(){
+ const queued=chatLog.querySelectorAll('.pendingMsg').length
+ $('chatStatus').textContent=queued?'等待同步 '+queued+' 条':signal?'正在连接…':'仅当前成员 · 本页保留最近 50 条'
+ const n=Array.from(draft.value).length
+ $('charCount').textContent=n+' / 180'
+ $('post').disabled=!draft.value.trim()||n>180||queued>=8
+}
+function clearChat(){
+ openChat(false);$('chatToggle').hidden=true;chatLog.replaceChildren()
+ draft.value='';unread=0;seenSeq=0;chatCount=0;chatBadge()
+}
+function populateChat(log,pending){
+ if(!game||game.solo)return
+ const bottom=chatLog.scrollHeight-chatLog.clientHeight-chatLog.scrollTop<44
+ const newer=log.filter(x=>x.seq>seenSeq)
+ const others=newer.filter(x=>!x.mine)
+ if(chatBox.hidden){unread+=others.length;chatBadge()}
+ if(log.length)seenSeq=log[log.length-1].seq
+ const keep=new Set(),existing=new Map([...chatLog.children].map(x=>[x.dataset.key,x]))
+ for(const row of [...log,...pending]){
+  let key=row.pending?'p'+row.mid:'r'+row.seq;keep.add(key)
+  if(existing.has(key))continue
+  let item=document.createElement('div');item.dataset.key=key
+  item.className='msg'+(row.mine?' mine':'')+(row.pending?' pendingMsg':'')
+  let author=document.createElement('div'),body=document.createElement('div')
+  const time=new Date(row.at)
+  author.textContent=(row.mine?'我':row.name)+'  ·  '+(row.pending?'待同步':String(time.getHours()).padStart(2,'0')+':'+String(time.getMinutes()).padStart(2,'0'))
+  author.className='by';body.className='words';body.textContent=row.text
+  item.append(author,body)
+  chatLog.insertBefore(item,row.pending?null:chatLog.querySelector('.pendingMsg'))
+ }
+ for(let [k,el] of existing)if(!keep.has(k))el.remove()
+ if(bottom||pending.length>chatCount||newer.some(x=>x.mine))chatScroll()
+ else if(others.length)$('jump').hidden=false
+ chatCount=pending.length;draftHint()
+}
+function submitChat(){
+ if(!game||game.solo||!control?.say||$('post').disabled)return
+ if(!control.say(draft.value))return
+ draft.value='';draftHint();chatScroll();draft.focus({preventScroll:true})
+}
+draft.addEventListener('input',draftHint)
+draft.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(!e.repeat)submitChat()}
+})
+chatLog.addEventListener('scroll',()=>{if(chatLog.scrollHeight-chatLog.scrollTop-chatLog.clientHeight<30)$('jump').hidden=true})
+
+// Both views dispatch to the same referee. The sheet never starts a second session.
+const files=['进度跟踪','成员明细'],taskNames=['会议纪要','修订记录','进度催办'],phases={lobby:'成员确认',input:'工作量填报',reveal:'数据汇总',choose:'事项分配',prepare:'待复核',defend:'序列复核',hit:'复核结果',end:'已归档'}
+const op=(a,t,style='',v='',off=false)=>'<button type="button" class="op '+style+'" data-a="'+a+'" data-v="'+esc(v)+'" '+(off?'disabled':'')+'>'+t+'</button>'
+const submitOp=t=>'<button class="op primary" type="submit">'+t+'</button>'
+function sheetTitle(){
+ document.documentElement.classList.toggle('work',office)
+ document.title=office?'项目进度跟踪表':'金币银币不如奋斗币 · 摸鱼街机厅'
+ document.querySelector('meta[name="theme-color"]').content=office?'#f7f9f8':'#24235e'
+ $('pageIcon').href=office?'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect rx="5" width="32" height="32" fill="#178052"/><path stroke="white" stroke-width="2" fill="none" d="M6 7h20v18H6zM6 13h20M6 19h20M13 7v18"/></svg>'):'data:,'
+ $('swapword').textContent=office?'切换视图':'办公模式'
+ const help=document.querySelector('button[data-a="help"]')
+ help.setAttribute('aria-label',office?'操作说明':'玩法说明');help.title=help.getAttribute('aria-label')
+}
+function switchOffice(){
+ const fields={}
+ for(let id of ['off','days','jobs','name','code'])if($(id))fields[id]=$(id).value
+ const prev=document.activeElement?.id
+ if(modal.open)modal.close()
+ $('toast').textContent=''
+ office=!office;sheetTab=0;sheetTitle();skyline();renderTown(performance.now())
+ try{localStorage.setItem('work-view',office?'sheet':'arcade')}catch{}
+ try{let u=new URL(location.href);u.searchParams.set('view',office?'sheet':'arcade');history.replaceState(null,'',u.href)}catch{}
+ if(office){openChat(false);ac?.suspend?.()?.catch(()=>{})}
+ if(!office&&!muted)ac?.resume?.()?.catch(()=>{})
+ if(game)renderSession(game)
+ else if(['create','join','solo'].includes(screen))setup(screen)
+ else if(screen==='play')waitingForRoom()
+ else if(office)sheet()
+ else {stage.hidden=true;stage.innerHTML='';start.hidden=false;document.body.classList.add('home');renderTown(performance.now())}
+ for(const id in fields)if($(id))$(id).value=fields[id]
+ if(prev&&$(prev)&&prev!=='message')$(prev).focus({preventScroll:true})
+ chatMeta()
+}
+function waitingForRoom(){
+ if(office)return sheet()
+ panel(closeX+caption('正在连接')+'<h2>寻找工位中…</h2><p class="code">'+esc(code)+'</p><p id="connectNote" class="note">正在联系房主，请稍候</p>'+button('retry','返回检查房间码','paper'))
+}
+function sheetHelp(){
+ dialog('<h2>操作说明</h2><div class="rules"><p><b>建立协作</b><br>发起人复制协作链接，邀请另外三人加入。四人就绪后即可开始。也可选择本地演练。</p><p><b>汇总数据</b><br>填报方式下，每项高于一人得 1 分，凌晨 4 点前算次日。互评方式下，每票 1 分。总分最高者负责复核，并列时随机指定。</p><p><b>复核序列</b><br>在 7 秒内按提示输入数字 1 至 4，三次通过两次即可结项。也可按左、上、下、右，分别对应 1、2、3、4。</p><p><b>批注与视图</b><br>批注发给已加入的成员。按 Esc 收起。按 F2 切换视图，计时继续。请使用代号和虚构数据。</p></div>'+button('dismiss','知道了'))
+}
+function sheet(s=null){
+ if(!office)return
+ document.body.classList.remove('home')
+ stage.hidden=false;start.hidden=true
+ const joining=screen==='join',solo=screen==='solo',setupPage=joining||solo||screen==='create'
+ const p=s?.phase,active=!!s,host=me===0,sub=s?.submitted?.[me]
+ const form=setupPage?'setup':p==='input'&&!sub&&sheetTab===0?'entry':''
+ const vote=(s?.mode||mode)==='vote',ph=p==='input'&&vote?'成员互评':phases[p]
+ const dateNow=new Date(),dateStr=[dateNow.getFullYear(),dateNow.getMonth()+1,dateNow.getDate()].map(v=>String(v).padStart(2,'0')).join('-')
+ let rows='',nr=0
+ const cell=(v,n=1,cl='')=>[v,n,cl]
+ function row(cl,...cells){
+  let pos=0
+  rows+='<tr class="'+cl+'"><th scope="row">'+(++nr)+'</th>'+cells.map(c=>{
+   let [val,n,style]=Array.isArray(c)?c:cell(c)
+   let label=String.fromCharCode(65+pos)+nr;pos+=n
+   return '<td data-cell="'+label+'" colspan="'+n+'" class="'+style+'">'+val+'</td>'
+  }).join('')+'</tr>'
+ }
+ const full=(x,cl='')=>row(cl,cell(x,8))
+ const line=(title,content,cl='')=>row(cl,cell(title,2,'field'),cell(content,6,'value'))
+ const actionLine=(title,html)=>line(title,'<div class="actions">'+html+'</div>','ops')
+ const modeName=vote?'交叉评议':'个人填报'
+ const state=active?ph:setupPage?(joining?'加入协作':solo?'本地演练':'新建协作'):screen==='play'?'正在连接':'待录入'
+ const progress=p==='defend'||p==='prepare'||p==='choose'||p==='hit'
+ const clockText=active&&s.until?'<span id="seconds"></span> 秒':''
+ const next=(label)=>host?op('next',label,'primary'):'等待发起人确认'
+ let title=sheetTab?'项目成员明细表':'工作进度跟踪表'
+ full(title,'sheetHeading')
+ row('metaCells',cell('更新日期',2,'field'),cell(dateStr,2),cell('当前环节',2,'field'),cell(esc(state),2,'stateVal'))
+ function members(){
+  row('headCells',cell('成员',2),cell('角色',2),cell('连接状态',2),cell('处理状态',2))
+  for(let i=0;i<4;i++){
+   let person=s?.players[i]
+   let stat=!person?'—':p==='lobby'?person.ready?'已确认':'待确认':p==='input'?s.submitted[i]?'已提交':'待提交':p==='end'?'已完成':s.winner===i?'负责复核':progress&&s.order[s.turn]===i?'经办中':'已提交'
+   let kick=person&&host&&p==='lobby'&&i?op('kick','移出','mini',i):''
+   row('personRow',cell(person?who(i)+(me===i?' (我)':''):'待加入',2),cell(i?'协作人':'发起人',2),cell(person?person.bot?'预设':person.online?'在线':'已离线':'—',2),cell(stat+kick,2))
+  }
+ }
+ function results(){
+  row('headCells',cell('成员',2),cell(vote?'下班时间票数':'下班时间',2),cell(vote?'加班票数':'加班天数',1),cell(vote?'工作量票数':'完成件数',2),'总分')
+  for(let i=0;i<4;i++){
+   let a=s.matrix[i]
+   row(i===s.winner?'focusRow':'',cell(who(i),2),cell(esc(vote?a[0]:displayTime(a[0])),2),esc(a[1]),cell(esc(a[2]),2),esc(s.scores[i]))
+  }
+ }
+ function historyRows(){
+  row('headCells',cell('复核事项',2),cell('经办人',2),cell('复核人',2),cell('复核结果',2))
+  s.history.forEach(h=>row('',cell(esc(taskNames[h.move]),2),cell(who(h.actor),2),cell(who(s.winner),2),cell(h.win?'已通过':'待补充',2)))
+ }
+ function processRows(){
+  row('headCells','序号',cell('事项名称',3),cell('责任人',2),cell('状态',2))
+  let idx=!active?-1:['lobby','input','reveal','choose','end'].indexOf(progress?'choose':p)
+  ;['成员确认',vote?'成员交叉评议':'工作量填报','汇总与分工','数据复核','记录归档'].forEach((item,j)=>{
+   let responsible=j===2||j===4?(active?who(0):'发起人'):j===3?(s?.scores?who(s.winner):'待指定'):'全体成员'
+   row(j===idx?'focusRow':'',String(j+1).padStart(2,'0'),cell(item,3),cell(responsible,2),cell(j<idx||p==='end'?'已完成':j===idx?'进行中':'待处理',2))
+  })
+ }
+ if(sheetTab===1){
+  members()
+  if(s?.matrix)results()
+  if(s?.history?.length)historyRows()
+  if(!active)line('说明','加入协作后显示成员及处理状态。')
+  actionLine('操作',op('sheetTab','返回进度跟踪','primary',0))
+ }else if(setupPage){
+  line('成员代号','<input id="name" maxlength="8" autocomplete="off" aria-label="成员代号" placeholder="可留空，自动分配代号" value="'+esc(nickname)+'">')
+  if(joining)line('协作编号','<input id="code" aria-label="协作编号" autocomplete="off" autocapitalize="characters" required value="'+esc(joinCode)+'" placeholder="输入 12 位编号或粘贴协作链接">')
+  else line('汇总方式','<div class="choice">'+['个人填报','交叉评议'].map((t,i)=>'<button type="button" data-a="mode" data-v="'+i+'" aria-pressed="'+(vote===!!i)+'">'+t+'</button>').join('')+'</div>')
+  line('备注',solo?'使用模拟数据，不连接其他成员。':'仅供演示，请使用代号和虚构数据。')
+  actionLine('操作',submitOp(joining?'确认加入':solo?'开始演练':'创建协作')+op('back','取消'))
+  processRows()
+ }else if(!active){
+  if(screen==='play'){
+   line('协作编号',esc(code));line('连接状态','<span id="connectNote">正在联系发起人…</span>')
+   actionLine('操作',op('retry','修改编号')+op('back','返回'))
+  }else{
+   actionLine('协作方式',op('create','新建协作','primary')+op('join','加入协作')+op('solo','本地演练'))
+   line('填写说明','新建协作后可复制链接，也可凭编号加入已有协作。')
+  }
+  processRows()
+ }else if(p==='lobby'){
+  line('协作编号','<div class="actions"><span class="sheetCode">'+esc(code.match(/.{1,4}/g)?.join(' ')||'')+'</span><button type="button" data-a="invite" id="invite" class="op" '+(signal?'disabled':'')+'>复制链接</button></div>')
+  line('汇总方式',modeName+'　·　已加入 '+s.players.length+' / 4 人')
+  members()
+  let can=s.players.length===4&&s.players.every(x=>x.online&&x.ready)
+  actionLine('操作',host?op('start',can?'开始填报':'待全员确认','primary','',!can):op('ready',s.players[me].ready?'撤回确认':'确认就绪','primary'))
+  line('备注',host?'请保持本页开启，关闭或刷新会结束协作。':'确认后请等待发起人开始。')
+ }else if(p==='input'){
+  if(sub){line('提交进度','已提交 '+s.submitted.filter(Boolean).length+' / 4 份，收齐后自动汇总。');members()}
+  else{
+   if(vote){
+    line('填写要求','每项选择一位成员，可重复选择。每票计 1 分。')
+    ;['下班最晚','加班最多','完成量最高'].forEach((label,k)=>line(label,'<div class="choice">'+s.players.map((person,i)=>i===me?'':'<button type="button" data-a="vote" data-k="'+k+'" data-v="'+i+'" aria-pressed="'+(picks[k]===i)+'">'+who(i)+'</button>').join('')+'</div>'))
+   }else{
+    line('下班时间','<input aria-label="下班时间" type="time" id="off" value="19:30" required> <small>凌晨 4 点前计入次日</small>')
+    line('加班天数','<input aria-label="加班天数" type="number" min="0" max="7" inputmode="numeric" id="days" value="2" required> <small>近 7 天</small>')
+    line('完成件数','<input aria-label="完成件数" type="number" min="0" max="999" inputmode="numeric" id="jobs" value="8" required> <small>0 至 999 件</small>')
+    line('填报说明','均为模拟数据。提交后向全体成员展示。')
+   }
+   actionLine('操作',submitOp(vote?'提交评议':'提交数据'))
+   processRows()
+  }
+ }else if(p==='reveal'){
+  line('指定复核人',who(s.winner)+(s.tie.length>1?'（同分随机指定）':'')+'　·　三项中通过两项即可结项')
+  results()
+  actionLine('后续处理',next('分配事项')+(clockText?'<small>'+clockText+' 后自动分配</small>':''))
+ }else if(p==='end'){
+  let count=s.history.filter(x=>x.win).length
+  line('复核结论','通过 '+count+' / 3 项　·　'+(count>=2?'按时结项':'需延时处理'))
+  historyRows()
+  actionLine('操作',(host?op('again','新建批次','primary'):'等待下一批次')+op('sheetTab','查看明细','',1))
+  results()
+ }else{
+  let a=s.order[s.turn],d=s.winner,myTurn=me===a,verify=me===d,rev=s.move===1
+  row('metaCells',cell('经办人',2,'field'),cell(who(a),2),cell('复核人',2,'field'),cell(who(d),2))
+  line('处理进度','第 '+(Number(s.turn)+1)+' / 3 项　'+(p==='choose'?'待分配':esc(taskNames[s.move]))+(clockText?'　·　剩余 '+clockText:''))
+  if(p==='choose'){
+   if(myTurn)actionLine('分配事项',taskNames.map((t,k)=>op('attack',t,'',k)).join(''))
+   else line('当前操作','等待 '+who(a)+' 分配事项。')
+   line('处理方式','会议纪要按正序，修订记录按倒序，进度催办增加两位。')
+  }else if(p==='prepare'||p==='defend'){
+   line('复核要求','7 秒内'+(rev?'从右向左':'从左向右')+'输入 '+s.sequence.length+' 位数字，输错后从头输入。')
+   if(p==='prepare')actionLine('当前操作',verify?op('go','开始复核','primary'):'等待 '+who(d)+' 开始复核')
+   else{
+    line('校验序列','<div class="digits">'+s.sequence.map((n,k)=>'<b id="step'+k+'">'+(Number(n)+1)+'</b>').join('')+'</div>')
+    if(verify){
+     actionLine('录入',symbol.map((_,i)=>op('pad',i+1,'keycap',i)).join(''))
+     line('输入进度','<span id="hint">可按键盘 1 至 4 或点击上方数字。</span>')
+    }else line('当前操作',who(d)+' 正在复核。')
+   }
+  }else actionLine('复核状态',(s.history[s.turn]?.win?'已通过':'待补充')+next(s.turn===2?'完成归档':'下一项'))
+  if(s.history.length)historyRows()
+  else processRows()
+ }
+ while(nr<32)row('blank',...Array(8).fill(''))
+ const table='<table id="cells"><colgroup><col style="width:38px"><col span="8"></colgroup><thead><tr><th></th>'+[...'ABCDEFGH'].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table>'
+ const tools=active?(host&&!s.solo&&p!=='lobby'&&p!=='end'?op('reset','返回准备页'):'')+op('leave',s.solo?'结束演练':host?'结束协作':'退出协作'):''
+ const meta=active?'<span>'+who(me)+'　·　'+(s.solo?'本地演练':'批次 '+esc(s.round))+'</span>':'<span>工作表 1 / 2</span>'
+ stage.innerHTML='<div id="workbook"><div class="formula"><b id="addr">A1</b><i>fx</i><span id="fx">'+title+'</span></div><div class="sheetBody">'+(form?'<form id="'+form+'">'+table+'</form>':table)+'</div><div class="tabs">'+files.map((t,k)=>op('sheetTab',t,k===sheetTab?'selected':'',k)).join('')+'<span id="link">'+esc(officeCopy(signal))+'</span><div class="sheetEnd">'+tools+'</div></div><div class="sheetInfo">'+meta+'<span>'+(active?esc(state):'就绪')+'</span></div></div>'
+ if(p==='defend')drawSequence()
+ clock()
+}
+function markCell(e){
+ if(!office)return
+ const td=e.target.closest('td[data-cell]');if(!td)return
+ document.querySelector('#cells td.chosen')?.classList.remove('chosen')
+ td.classList.add('chosen');$('addr').textContent=td.dataset.cell
+ $('fx').textContent=td.querySelector('input')?.value??td.innerText.trim()
+}
+document.addEventListener('focusin',markCell)
+document.addEventListener('input',markCell)
+document.addEventListener('click',markCell)
+function officeCopy(t){
+ if(!office)return t
+ return String(t).replaceAll('房主','发起人').replaceAll('房间码','协作编号').replaceAll('房间','协作').replaceAll('联机服务','协作服务').replaceAll('联机','协作').replaceAll('试玩','本地演练').replaceAll('这局','本批次').replaceAll('游戏','协作').replaceAll('开局','开始').replaceAll('工位','席位').replaceAll('解散','终止').replaceAll('邀请链接','协作链接').replaceAll('朋友','成员')
+}
+
+function toast(t){t=officeCopy(t);$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3200)}
 function music(arr){
- if(muted)return
+ if(muted||office)return
  try{
   ac=ac||new (window.AudioContext||window.webkitAudioContext)()
   if(ac.state==='suspended')ac.resume()
@@ -624,18 +1162,21 @@ function dialog(content){
  modal.innerHTML=content; if(!modal.open)modal.showModal()
 }
 function rules(){
- dialog('<h2>怎么玩？</h2><div class="rules"><p><b>01　坐满四个工位</b><br>房主把邀请链接发给三位朋友，大家点准备。房主请一直开着页面。</p><p><b>02　谁是奋斗逼？</b><br>自报战绩时，每项超过几个人，就拿几枚奋斗币。凌晨 0 至 4 点前算次日。匿名互投时，每题投一位同事，每票 1 币。总币数最高者当选，并列时抽签。</p><p><b>03　三轮加班挑战</b><br>另外三人轮流派活。奋斗王在 7 秒内按提示点方向键，开会顺着读，改稿倒着读，催单多按两次。接住两轮就能准点下班！</p><p class="note">仅供朋友娱乐。使用昵称和虚构数据，别填公司或个人敏感信息。房主浏览器负责计分，投票界面只展示总票数。</p></div>'+button('dismiss','明白了'))
+ if(office)return sheetHelp()
+ dialog('<h2>怎么玩？</h2><div class="rules"><p><b>01　坐满四个工位</b><br>房主把邀请链接发给三位朋友，大家点准备。房主请一直开着页面。</p><p><b>02　谁是奋斗逼？</b><br>自报战绩时，每项超过几个人，就拿几枚奋斗币。凌晨 0 至 4 点前算次日。匿名互投时，每题投一位同事，每票 1 币。总币数最高者当选，并列时抽签。</p><p><b>03　三轮加班挑战</b><br>另外三人轮流派活。奋斗王在 7 秒内按提示点方向键，开会顺着读，改稿倒着读，催单多按两次。接住两轮就能准点下班！</p><p class="note">按 F2 或点办公模式切换视图。进入房间后可用聊天，按 Esc 收起。仅供朋友娱乐。使用昵称和虚构数据，别填公司或个人敏感信息。房主浏览器负责计分，投票界面只展示总票数。</p></div>'+button('dismiss','明白了'))
 }
 function drop(){
+ clearChat();sheetTab=0;
  if(control){control.close();control=null}
  game=null;code='';signal='';offset=0;lastKey='';lastRev=0;me=0;typed=[];locked=false;picks=[]
 }
 function home(){
  if(modal.open)modal.close();drop();screen='home';stage.hidden=true;stage.innerHTML='';start.hidden=false;document.body.classList.add('home');window.scrollTo(0,0)
  if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ if(office)sheet()
 }
 function setup(which){
- screen=which;let join=which==='join',solo=which==='solo'
+ screen=which;sheetTab=0;if(office)return sheet();let join=which==='join',solo=which==='solo'
  let heading=join?'加入房间':solo?'单人试玩':'创建房间'
  panel(closeX+'<div class="hero">'+sprite(join?1:solo?2:0,'happy')+'</div><h2>'+heading+'</h2><p class="sub">'+(join?'输入房间码，找到你的工位':solo?'三位电脑同事已到岗，随时开局':'你是房主，再叫上三位朋友')+'</p>'+
  '<form id="setup"><label class="txt" for="name">你的昵称</label><input id="name" autocomplete="off" maxlength="8" placeholder="不填就用随机昵称" value="'+esc(nickname)+'">'+
@@ -645,10 +1186,10 @@ function setup(which){
  '<p class="note">'+(solo?'试玩无需联网，也不读取你的考勤。':'请使用昵称和虚构数据。房间消息加密后由公共服务转发，仅向朋友分享房间码。')+'</p>')
 }
 function openRoom(){
- let name=cleanName($('name').value)||sample(['摸鱼','周一','下班','奶茶','咖啡','带薪','加班','工位'])+sample(['超人','团子','选手','搭子','队长','小熊','酱','小猫'])+dice(10)
+ let name=cleanName($('name').value)||(office?'成员'+(100+dice(900)):sample(['摸鱼','周一','下班','奶茶','咖啡','带薪','加班','工位'])+sample(['超人','团子','选手','搭子','队长','小熊','酱','小猫'])+dice(10))
  nickname=name;let solo=screen==='solo',host=screen!=='join'
  if(solo){
-  screen='play';let g=createGame(mode,name,true)
+  screen='play';let g=createGame(mode,name,true);if(office)g.players.slice(1).forEach((p,i)=>p.name='成员'+(i+2))
   const ref=referee(g,s=>view(JSON.parse(JSON.stringify(s)),0,0))
   let t=setInterval(ref.tick,160)
   control={act:a=>ref.act(0,a),close:()=>clearInterval(t)}
@@ -656,14 +1197,15 @@ function openRoom(){
  }
  code=host?makeCode():$('code').value.split('#').pop().replace(/[\s-]/g,'').toUpperCase()
  if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code)){toast('房间码为 12 位，请核对后再试');code='';return}
- if(!host){joinCode=code;panel(closeX+caption('正在连接')+'<h2>寻找工位中…</h2><p class="code">'+esc(code)+'</p><p id="connectNote" class="note">正在联系房主，请稍候</p>'+button('retry','返回检查房间码','paper'))}
- screen='play';signal='正在连接联机服务…'
+ screen='play';sheetTab=0;signal='正在连接联机服务…'
+ if(!host){joinCode=code;waitingForRoom()}
  control=roomController(code,host,name,mode,{
-  show:view,
+  show:view,chat:populateChat,
   signal(ok,ms){
    signal=ok?'':ms>10500?(host?'联机服务暂时无法连接，正在重试。可切换手机网络，或返回试玩。':'暂未收到房主消息，正在重试。请确认房主仍在线、房间码正确。'):'正在连接联机服务…'
-   if($('link'))$('link').textContent=signal
-   if($('connectNote'))$('connectNote').textContent=signal
+   if($('link'))$('link').textContent=officeCopy(signal)
+   if(!chatBox.hidden)draftHint()
+   if($('connectNote'))$('connectNote').textContent=officeCopy(signal)
    if($('invite'))$('invite').disabled=!ok
   },
   error(e){home();toast(e)}
@@ -748,6 +1290,12 @@ function view(s,i,delta){
  game=s;me=i;lastRev=s.rev;lastKey=key
  if(!changed&&(s.phase==='input'&&!s.submitted[me]||s.phase==='defend'))return
  if(changed){
+  sheetTab=0
+  if(s.phase==='defend'&&i===s.winner){
+   if(modal.open)modal.close()
+   if(!chatBox.hidden&&matchMedia('(max-width:999px)').matches)openChat(false)
+   if(document.activeElement===draft)draft.blur()
+  }
   picks=[];typed=[];locked=false
   if(s.phase==='reveal')music([523,659,784,1047])
   if(s.phase==='hit')music(s.history[s.turn].win?[659,784,1047]:[350,270,196,140])
@@ -755,6 +1303,11 @@ function view(s,i,delta){
   if(s.phase==='defend')music([440,880])
   window.scrollTo(0,0)
  }
+ renderSession(s)
+}
+function renderSession(s){
+ chatMeta()
+ if(office)return sheet(s)
  let content=s.phase==='lobby'?lobby(s):s.phase==='input'?entry(s):s.phase==='reveal'?reveal(s):s.phase==='end'?end(s):duel(s)
  let restart=me===0&&!s.solo&&s.phase!=='lobby'&&s.phase!=='end'?'<button data-a="reset">返回等候室</button>':''
  let foot='<div id="link" aria-live="polite">'+esc(signal)+'</div><div class="footer"><span>'+(s.solo?'单人试玩':slotNames[me]+' · '+who(me))+'</span>'+restart+'<button data-a="leave">'+(s.solo?'结束试玩':me===0?'解散房间':'退出房间')+'</button></div>'
@@ -775,21 +1328,22 @@ function drawSequence(){
 function pad(n){
  if(game?.phase!=='defend'||locked||game.winner!==me||Date.now()>game.until+offset)return
  if(n===game.sequence[game.move===1?game.sequence.length-typed.length-1:typed.length]){
-  typed.push(n);music([440+typed.length*80]);$('hint').textContent='连击 × '+typed.length
- }else{typed=[];music([196,124]);$('hint').textContent='按错了！从第一个重新来。'}
+  typed.push(n);music([440+typed.length*80]);if($('hint'))$('hint').textContent=office?'已录入 '+typed.length+' / '+game.sequence.length:'连击 × '+typed.length
+ }else{typed=[];music([196,124]);if($('hint'))$('hint').textContent=office?'序列不符，请重新录入。':'按错了！从第一个重新来。'}
  drawSequence()
  if(typed.length===game.sequence.length){
-  locked=true;$('hint').textContent='已完成，正在结算…';action('done',typed.slice())
+  locked=true;if($('hint'))$('hint').textContent=office?'录入完成，等待确认…':'已完成，正在结算…';action('done',typed.slice())
  }
 }
 async function copyInvite(){
  let url=location.protocol==='file:'?'https://lawleit94-cloud.github.io/lawleit/':location.href.split('#')[0].split('?')[0]
- let link=url+'#'+code
- try{await navigator.clipboard.writeText(link);toast('邀请链接已复制，发给三位朋友吧')}
- catch{dialog('<h2>邀请朋友</h2><p class="sub">选中并复制下面的链接</p><input id="sharelink" readonly value="'+esc(link)+'">'+button('dismiss','完成'));$('sharelink').select()}
+ let link=url+(office?'?view=sheet':'?view=arcade')+'#'+code
+ try{await navigator.clipboard.writeText(link);toast(office?'协作链接已复制':'邀请链接已复制，发给三位朋友吧')}
+ catch{dialog('<h2>'+(office?'邀请成员':'邀请朋友')+'</h2><p class="sub">选中并复制下面的链接</p><input id="sharelink" readonly value="'+esc(link)+'">'+button('dismiss','完成'));$('sharelink').select()}
 }
 document.addEventListener('submit',e=>{
  e.preventDefault()
+ if(e.target.id==='chatForm'){submitChat();return}
  if(e.target.id==='setup'){openRoom();return}
  if(e.target.id!=='entry')return
  if(game.mode==='data'){
@@ -803,8 +1357,15 @@ document.addEventListener('submit',e=>{
 document.addEventListener('click',e=>{
  let b=e.target.closest('button[data-a]');if(!b||b.disabled)return
  let {a,v,k}=b.dataset,n=Number(v)
- if(a!=='pad')music([523])
+ if(!['pad','swap','chat','jump'].includes(a))music([523])
  switch(a){
+ case 'swap':switchOffice();break
+ case 'chat':openChat(chatBox.hidden);break
+ case 'jump':chatScroll();break
+ case 'sheetTab':
+  if(sheetTab===n)return
+  if(n===1&&(game?.phase==='input'&&!game.submitted[me]||game?.phase==='defend'&&me===game.winner||['create','join','solo'].includes(screen))){toast('请先完成当前录入。');return}
+  sheetTab=n;sheet(game);break
  case 'help':rules();break
  case 'sound':muted=!muted;soundUI();music([523,659,784]);break
  case 'dismiss':modal.close();break
@@ -828,15 +1389,19 @@ document.addEventListener('click',e=>{
  case 'review':dialog('<h2>评选结果</h2>'+score(game)+button('dismiss','关闭'));break
  case 'leave':
   if(game.solo||me!==0&&game.phase==='lobby'){home();break}
-  dialog('<h2>'+(me===0?'要解散房间吗？':'要离开这局吗？')+'</h2><p>'+(me===0?'其他人的游戏也会结束。':'回到同一标签页，用房间码可重新加入。')+'</p>'+button('exit','确认退出')+button('dismiss','继续玩','paper'));break
+  dialog('<h2>'+(office?(me===0?'结束本次协作？':'退出本次协作？'):(me===0?'要解散房间吗？':'要离开这局吗？'))+'</h2><p>'+officeCopy(me===0?'其他人的游戏也会结束。':'回到同一标签页，用房间码可重新加入。')+'</p>'+button('exit','确认退出')+button('dismiss',office?'取消':'继续玩','paper'));break
  case 'exit':modal.close();home();break
- case 'reset':dialog('<h2>中止本局？</h2><p>所有人一起回到等候室，重新准备。</p>'+button('return','返回等候室')+button('dismiss','继续玩','paper'));break
+ case 'reset':dialog(office?'<h2>返回准备页？</h2><p>所有成员需重新确认，当前批次数据将清空。</p>'+button('return','返回准备页')+button('dismiss','取消','paper'):'<h2>中止本局？</h2><p>所有人一起回到等候室，重新准备。</p>'+button('return','返回等候室')+button('dismiss','继续玩','paper'));break
  case 'return':modal.close();action('return');break
  }
 })
 document.addEventListener('keydown',e=>{
- if(modal.open||e.repeat||game?.phase!=='defend')return
- let n=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key)
+ if(e.repeat||e.isComposing)return
+ if(e.key==='F2'){e.preventDefault();switchOffice();return}
+ if(modal.open)return
+ if(e.key==='Escape'&&!chatBox.hidden){e.preventDefault();openChat(false);return}
+ if(game?.phase!=='defend'||me!==game.winner||e.target.closest?.('input,textarea,select,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return
+ let n=office&&/^[1-4]$/.test(e.key)?Number(e.key)-1:['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key)
  if(n>=0){e.preventDefault();pad(n)}
 })
 window.addEventListener('beforeunload',e=>{if(game&&!game.solo&&me===0){e.preventDefault();e.returnValue=true}})
@@ -844,7 +1409,7 @@ function readInvite(){
  const hash=location.hash.slice(1).toUpperCase()
  if(!control&&/^[A-HJ-NP-Z2-9]{12}$/.test(hash)){joinCode=hash;setup('join')}
 }
-soundUI();readInvite();window.addEventListener('hashchange',readInvite)
+soundUI();sheetTitle();if(office)sheet();readInvite();window.addEventListener('hashchange',readInvite)
 
 </script>
 </body>
