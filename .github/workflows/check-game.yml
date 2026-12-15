@@ -1,0 +1,106 @@
+name: Check four-player game
+on:
+  push:
+    branches: [gh-pages]
+    paths:
+      - index.html
+      - .github/workflows/check-game.yml
+permissions:
+  contents: read
+jobs:
+  multiplayer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Play an in-memory match over the public relays
+        shell: bash
+        run: |
+          node <<'TEST'
+          const assert = require('node:assert/strict')
+          const fs = require('node:fs')
+          const html = fs.readFileSync('index.html','utf8')
+          const src = html.split('<script>')[1].split('</script>')[0]
+          new Function(src)
+          const core = src.slice(src.indexOf('const moves='),src.indexOf('const $=id=>'))
+          const makePeer = new Function('sessionStorage',core+'\nreturn {roomController, makeCode}')
+          function storage(){
+            const data = new Map()
+            return {getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
+          }
+          const peers = Array.from({length:5},()=>makePeer(storage()))
+          const code = peers[0].makeCode()
+          const controllers=[],states=[],errors=[],online=[]
+          const wait = ms=>new Promise(ok=>setTimeout(ok,ms))
+          
+          function open(i) {
+            controllers[i]=peers[i].roomController(code,i===0,'Test '+i,'data',{
+              show(s,slot){ states[i]={s,slot} },
+              signal(ok){online[i]=ok},
+              error(e){errors[i]=e}
+            })
+          }
+          function act(i,type,v){controllers[i].act({type,v},states[i].s)}
+          async function until(label,fn,limit=18000){
+            const start=Date.now()
+            while(!fn()){
+              if(Date.now()-start>limit)throw Error('Timed out at '+label+': '+JSON.stringify({online,phases:states.map(o=>[o.s.phase,o.s.players.length,o.s.rev]),errors}))
+              await wait(100)
+            }
+            console.log('ok',label)
+          }
+          const all=fn=>[0,1,2,3].every(i=>states[i]&&fn(states[i].s))
+          const phase=p=>until(p,()=>all(s=>s.phase===p))
+          async function test(){
+            const site=await fetch('https://lawleit94-cloud.github.io/lawleit/',{signal:AbortSignal.timeout(20000)})
+            assert.equal(site.status,200);assert.ok((await site.text()).includes('金币银币不如奋斗币'))
+            console.log('Site online:',site.url)
+            open(0)
+            await until('host subscribed',()=>online[0],25000)
+            for(let i=1;i<=3;i++)open(i)
+            await until('four seats synchronized',()=>all(s=>s.players.length===4),30000)
+            assert.equal(new Set(states.map(o=>o.slot)).size,4)
+            open(4)
+            await until('no fifth player',()=>errors[4]=== '房间已满，或这局已经开始')
+            controllers[4].close()
+            for(let i=1;i<=3;i++)act(i,'ready',true)
+            await until('everybody ready',()=>all(s=>s.players.every(p=>p.ready)))
+            act(0,'start')
+            await phase('input')
+            let old=states[2].slot
+            controllers[2].close()
+            await until('disconnected',()=>!states[0].s.players[old].online)
+            states[2]=null
+            open(2)
+            await until('reconnected to same seat',()=>states[2]?.slot===old&&all(s=>s.players[old].online))
+            for(let i=0;i<4;i++)act(i,'submit',i===1?[90,7,50]:[1200,3,6])
+            await phase('reveal')
+            const w=states[1].slot
+            assert.ok(all(s=>s.winner===w&&s.scores[w]===9))
+            act(0,'next')
+            for(let k=0;k<3;k++){
+              await phase('choose')
+              const a=states.findIndex(o=>o&&o.slot===states[0].s.order[k])
+              act(a,'attack',k)
+              await phase('prepare')
+              act(1,'go')
+              await phase('defend')
+              const seq=states[1].s.sequence.slice()
+              act(1,'done',k===1?seq.reverse():seq)
+              await phase('hit')
+              assert.ok(all(s=>s.history[k].win===true))
+              act(0,'next')
+            }
+            await phase('end')
+            act(0,'return')
+            await phase('lobby')
+            assert.ok(all(s=>s.round===2))
+            console.log('PASS four encrypted clients, rejoin, three challenges, results and rematch')
+          }
+          test().then(()=>process.exit(0)).catch(e=>{ console.error(e.message);process.exit(1) })
+          TEST
