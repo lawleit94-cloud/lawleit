@@ -440,7 +440,7 @@ async function cable(code,onmsg,onstatus){
  const sha=s=>crypto.subtle.digest('SHA-256',enc.encode(s+code))
  let topic='ot-arcade/v4/'+Array.from(new Uint8Array(await sha('name/')).slice(0,16),b=>b.toString(16).padStart(2,'0')).join('')
  const key=await crypto.subtle.importKey('raw',await sha('room/'),'AES-GCM',false,['encrypt','decrypt'])
- let alive=true,sockets=new Set(),seen=new Set(),pending=new Set(),client=hex(9)
+ let retries=new Map(),alive=true,sockets=new Set(),seen=new Set(),pending=new Set(),client=hex(9)
  const notify=()=>{if(alive)onstatus(sockets.size)}
  async function receive(a){
   if(!alive||a.length<30||a.length>12500)return
@@ -471,7 +471,7 @@ async function cable(code,onmsg,onstatus){
   function process(type,bytes){
    last=Date.now()
    if(type===32&&bytes[1]===0)ws.send(packet(130,[0,1],utf(topic),[0]))
-   else if(type===144&&bytes[2]===0){sockets.add(ws);notify()}
+   else if(type===144&&bytes[2]===0){retries.delete(url);sockets.add(ws);notify()}
    else if(type===48&&bytes.length>3){
     const x=2+256*bytes[0]+bytes[1]
     if(dec.decode(bytes.subarray(2,x))===topic)receive(bytes.subarray(x))
@@ -501,11 +501,11 @@ async function cable(code,onmsg,onstatus){
   function clean(){
    if(!pending.has(ws))return
    clearTimeout(limit);clearInterval(ping);sockets.delete(ws);pending.delete(ws);notify()
-   if(alive)setTimeout(()=>dial(url),3800+dice(1700))
+   if(alive){let n=Math.min(4,(retries.get(url)||0)+1);retries.set(url,n);setTimeout(()=>dial(url),2100*(2**n)+dice(900))}
   }
   ws.onclose=clean
  }
- dial('wss://broker.emqx.io:8084/mqtt');dial('wss://test.mosquitto.org:8081/mqtt')
+ dial('wss://broker.emqx.io:8084/mqtt');dial('wss://broker.hivemq.com:8884/mqtt')
  return {send,close(){alive=false;for(let ws of pending)ws.close();sockets.clear()}}
 }
 // The host resolves all game actions. Peers retry until a response arrives.
@@ -682,7 +682,7 @@ function lobby(s){
  let startable=s.players.length===4&&s.players.every(v=>v.ready&&v.online)
  let ready=s.players[me].ready
  return caption(s.mode==='data'?'自报战绩':'匿名互投')+'<h2>工位已坐 '+s.players.length+' / 4 人</h2>'+
- '<div class="invite"><b class="code">'+code.match(/.{4}/g).join(' ')+'</b><button id="invite" class="text" data-a="invite" '+(signal?'disabled':'')+'>复制邀请链接</button></div>'+
+ '<div class="invite"><b class="code">'+(code.match(/.{4}/g)||[]).join(' ')+'</b><button id="invite" class="text" data-a="invite" '+(signal?'disabled':'')+'>复制邀请链接</button></div>'+
  seats(s)+(me===0?button('start',startable?'全员到齐，开局！':s.players.length===4?'等待大家准备':'还差 '+(4-s.players.length)+' 人','gold',!startable):button('ready',ready?'取消准备':'我准备好了',ready?'paper':'gold'))+
  '<p class="note">'+(me===0?'房主请保持页面开启，刷新或关闭会结束房间。':'房主负责开局，准备后请保持在线。')+'</p>'
 }
