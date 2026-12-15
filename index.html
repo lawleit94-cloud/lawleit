@@ -256,6 +256,30 @@ th:first-child{width:25%}td:first-child{font-weight:bold}tr.champ{background:#ff
  .work #cells .mini{margin:0;font-size:12px;min-height:20px}
  .work input{font-size:16px}
 }
+
+#chatForm{padding-top:6px}
+.photoTools{display:flex;align-items:center;gap:8px;margin:0 0 5px;min-height:30px}
+#pickPhoto,#cancelPhoto{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;flex-shrink:0;padding:4px 7px;border-radius:5px;font-size:14px;color:var(--main)}
+#pickPhoto:hover,#cancelPhoto:hover{background:var(--light)}
+#photoTip{font-size:12px;color:#68717b;line-height:1.4;flex:1}
+#photoTip.warn{color:#ac3b29}
+#cancelPhoto{font:22px/1 Arial;width:30px}
+#localPic{display:block;width:44px;height:44px;object-fit:cover;border-radius:5px;border:1px solid var(--border)}
+#chatBox.drag #chatForm{background:var(--light);outline:2px dashed var(--main);outline-offset:-4px}
+#jump{bottom:173px}
+#chatBox:has(#previewPhoto:not([hidden])) #jump{bottom:187px}
+.words.hasPhoto{padding:6px;max-width:88%}
+.thumb,#previewPhoto{display:block;cursor:zoom-in;overflow:hidden;max-width:100%;border-radius:6px}
+.thumb img{display:block;max-width:min(220px,100%);width:auto;height:auto;max-height:171px;object-fit:contain;border-radius:6px}
+.hasPhoto .caption{display:block;padding:5px 4px 1px}
+#modal:has(.picStage){width:fit-content;max-width:96vw;max-height:94dvh;padding:8px}
+.picBar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:0 4px 7px;font-size:14px}
+.picBar button{font-size:14px;padding:5px 10px;border-radius:5px;background:#0000000b;white-space:nowrap}
+.picStage{display:grid;overflow:auto;max-width:90vw;max-height:77dvh;background:#eff0f2;border-radius:5px;overscroll-behavior:contain}
+.picStage img{display:block;margin:auto;max-width:89vw;max-height:76dvh;cursor:zoom-in;object-fit:contain}
+.picStage.zoom img{max-width:none;max-height:none;cursor:zoom-out}
+@media(max-width:620px){#chatBox,.work #chatBox{height:min(74dvh,580px)}}
+@media(max-height:460px){#chatBox,.work #chatBox{height:94dvh;top:auto;bottom:0}.chatHead{padding:4px 10px}#message{height:32px}#jump{bottom:133px}}
 </style>
 </head>
 <body class="home">
@@ -286,6 +310,13 @@ th:first-child{width:25%}td:first-child{font-weight:bold}tr.champ{background:#ff
  <div id="chatLog" role="log" aria-live="polite" aria-relevant="additions"></div>
  <button id="jump" data-a="jump" hidden>查看新消息</button>
  <form id="chatForm">
+  <input id="filePhoto" type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp">
+  <div class="photoTools">
+   <button type="button" id="pickPhoto" title="选择图片，也可以粘贴截图或拖入图片"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><circle cx="8" cy="9" r="1.7"/><path d="m3 18 5-5 4 4 5-7 4 5"/></svg>图片</button>
+   <button id="previewPhoto" type="button" hidden aria-label="查看待发送图片"><img id="localPic" alt=""></button>
+   <span id="photoTip" role="status">可粘贴截图或拖入图片</span>
+   <button type="button" id="cancelPhoto" aria-label="移除图片" title="移除图片" hidden>×</button>
+  </div>
   <div class="compose"><textarea id="message" rows="2" aria-label="发送给当前成员" placeholder="输入消息…" maxlength="360" autocomplete="off"></textarea><button id="post" type="submit">发送</button></div>
   <div class="chatMeta"><span id="chatStatus">仅当前成员可见</span><span id="charCount">0 / 180</span></div>
  </form>
@@ -677,6 +708,18 @@ async function cable(code,onmsg,onstatus){
 const chatText=v=>typeof v==='string'?Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').trim()).slice(0,180).join(''):''
 const pack64=b=>btoa(String.fromCharCode(...new Uint8Array(b)))
 const unpack64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+// Keep photo frames below the relay limit, including both encryption layers.
+// Only a participant with a negotiated chat key can assemble a picture.
+const photoLimit=240000,partSize=6300
+function validPhoto(v){
+ if(typeof v!=='string'||v.length<46||v.length>photoLimit)return false
+ let p=v.indexOf(','),head=v.slice(0,p),body=v.slice(p+1)
+ if(body.length%4||!/^[A-Za-z0-9+/]+={0,2}$/.test(body))return false
+ if(head==='data:image/jpeg;base64')return body.startsWith('/9j/')
+ if(head==='data:image/png;base64')return body.startsWith('iVBORw0KGgo')
+ if(head==='data:image/webp;base64')return body.startsWith('UklGR')&&atob(body.slice(0,16)).slice(8)==='WEBP'
+ return false
+}
 function conversation(id,host,send,person,handler){
  let active=true,publicKey='',serial=0,log=[],waiting=[],lastTry=0,origin=''
  const channels=new Map(),recent=new Map(),ec={name:'ECDH',namedCurve:'P-256'}
@@ -703,7 +746,7 @@ function conversation(id,host,send,person,handler){
    if(active&&channels.get(peer)===link){if(host)flush(peer,cursor,true);else retry(true)}
   }catch{if(channels.get(peer)===link)channels.delete(peer)}
  }
- async function mail(peer,data){
+ async function seal(peer,data){
   const link=channels.get(peer)
   if(!link?.key||!active)return
   try{
@@ -712,19 +755,92 @@ function conversation(id,host,send,person,handler){
    if(active&&channels.get(peer)===link)send({type:'chat',from:id,to:peer,box:pack64(joinBytes(iv,new Uint8Array(bytes)))})
   }catch{}
  }
+ function mail(peer,data){
+  const link=channels.get(peer)
+  if(!active||!link?.key)return
+  const obj=data.items?data.items[0]:data
+  if(!obj?.photo){seal(peer,data);return}
+  // The chat sequence cursor requests any record still missing after reconnect.
+  const tag=obj.mid,tx=link.sending
+  if(tx&&Date.now()-tx.started<4800)return
+  const source=JSON.stringify(data),pieces=[]
+  for(let i=0;i<source.length;i+=partSize)pieces.push(source.slice(i,i+partSize))
+  const task={tag,parts:pieces,started:Date.now(),queue:pieces.map((_,i)=>i),running:false}
+  link.sending=task
+  pump(peer,link,task)
+ }
+ function pump(peer,link,task){
+  if(task.running)return
+  task.running=true
+  function next(){
+   if(!active||channels.get(peer)!==link||link.sending!==task)return
+   if(!task.queue.length){task.running=false;return}
+   let k=task.queue.shift()
+   seal(peer,{frag:task.tag,k,n:task.parts.length,part:task.parts[k]})
+   setTimeout(next,host?84:68)
+  }
+  next()
+ }
+ function readPiece(peer,link,data){
+  if(typeof data.receipt==='string'){
+   const tx=link.sending
+   if(tx?.tag===data.receipt){
+    if(data.complete===true)link.sending=null
+    else if(Array.isArray(data.missing)&&data.missing.length<=40){
+     for(const i of data.missing)if(isIn(i,tx.parts.length)&&!tx.queue.includes(i))tx.queue.push(i)
+     pump(peer,link,tx)
+    }
+   }
+   return
+  }
+  let {frag,k,n,part}=data
+  if(typeof frag!=='string'||!/^[a-f0-9]{16}$/.test(frag)||!isIn(n,41)||!isIn(k,n)||typeof part!=='string'||part.length>partSize)return
+  let rx=link.receiving
+  if(!rx||rx.tag!==frag){
+   if(rx&&Date.now()-rx.touched<4600)return
+   rx=link.receiving={tag:frag,parts:Array(n).fill(null),count:0}
+  }
+  if(n!==rx.parts.length)return
+  rx.touched=Date.now()
+  if(rx.parts[k]===null){rx.parts[k]=part;rx.count++}
+  clearTimeout(rx.ask)
+  if(rx.count===n){
+   link.receiving=null
+   const decoded=JSON.parse(rx.parts.join(''))
+   const obj=decoded.items?decoded.items[0]:decoded
+   if(obj?.mid!==frag||!validPhoto(obj.photo))return
+   seal(peer,{receipt:frag,complete:true})
+   return decoded
+  }
+  rx.ask=setTimeout(()=>{
+   if(!active||link.receiving!==rx||channels.get(peer)!==link)return
+   let missing=[]
+   rx.parts.forEach((v,i)=>{if(v===null)missing.push(i)})
+   if(missing.length)seal(peer,{receipt:frag,missing})
+  },520)
+ }
  function flush(peer,since,force=false){
   const link=channels.get(peer)
   if(!link?.key)return
   const floor=Math.max(link.floor,serial-log.length)
-  const items=log.filter(x=>x.seq>Math.max(floor,since)).slice(0,6)
+  const items=[]
+  for(const x of log){
+   if(x.seq<=Math.max(floor,since))continue
+   if(items.length&&(x.photo||items.length===5))break
+   if(x.photo&&x.sender===peer){
+    const {photo,...echo}=x
+    items.push({...echo,localCopy:true})
+   }else items.push(x)
+   if(x.photo)break
+  }
   if(items.length||force||since<floor)mail(peer,{floor,items})
  }
- function accept(sender,mid,text){
+ function accept(sender,mid,text,photo=''){
   const p=person(sender)
-  if(!p||!text||!/^\w{16}$/.test(mid))return false
+  if(!p||(!text&&!photo)||(photo&&!validPhoto(photo))||!/^[a-f0-9]{16}$/.test(mid))return false
   const k=sender+'/'+mid
   if(recent.has(k)){if(sender!==id)flush(sender,recent.get(k)-1);return true}
-  const item={seq:++serial,sender,mid,text,name:p.name,at:Date.now()}
+  const item={seq:++serial,sender,mid,text,name:p.name,at:Date.now(),...(photo?{photo}:{})}
   recent.set(k,serial);if(recent.size>200)recent.delete(recent.keys().next().value)
   log.push(item);if(log.length>50)log.shift()
   publish()
@@ -737,18 +853,20 @@ function conversation(id,host,send,person,handler){
   if(!link?.key)return
   try{
    const a=unpack64(m.box),additionalData=enc.encode(m.from+'/'+id)
-   const data=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12),additionalData},link.key,a.slice(12))))
+   let data=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12),additionalData},link.key,a.slice(12))))
    if(!active||channels.get(m.from)!==link)return
-   if(host){if(typeof data.mid==='string')accept(m.from,data.mid,chatText(data.text));return}
+   if(data.frag||data.receipt){data=readPiece(m.from,link,data);if(!data)return}
+   if(host){if(typeof data.mid==='string')accept(m.from,data.mid,chatText(data.text),data.photo);return}
    if(!Array.isArray(data.items)||!Number.isSafeInteger(data.floor))return
    serial=Math.max(serial,data.floor)
    let dirty=false
    for(const x of data.items){
     if(!Number.isSafeInteger(x.seq)||x.seq!==serial+1)continue
     const text=chatText(x.text)
-    if(!text||!Number.isFinite(x.at))continue
+    const photo=x.localCopy&&x.sender===id?waiting.find(w=>w.mid===x.mid)?.photo:x.photo
+    if((!text&&!photo)||(photo&&!validPhoto(photo))||!Number.isFinite(x.at))continue
     serial=x.seq;dirty=true
-    log.push({...x,text,name:cleanName(x.name)})
+    log.push({...x,text,photo,name:cleanName(x.name)})
     if(log.length>50)log.shift()
     if(x.sender===id)waiting=waiting.filter(w=>w.mid!==x.mid)
    }
@@ -761,11 +879,11 @@ function conversation(id,host,send,person,handler){
  }
  return {
   hello:()=>({chatKey:publicKey,cursor:serial}),bind,receive,retry,
-  say(value){
+  say(value,photo=''){
    const text=chatText(value),mid=hex(8)
-   if(!active||!text||waiting.length>=8)return false
-   if(host)return accept(id,mid,text)
-   waiting.push({mid,text,at:Date.now()});publish();retry(waiting.length===1);return true
+   if(!active||(!text&&!photo)||(photo&&!validPhoto(photo))||waiting.length>=8)return false
+   if(host)return accept(id,mid,text,photo)
+   waiting.push({mid,text,at:Date.now(),...(photo?{photo}:{})});publish();retry(waiting.length===1);return true
   },
   forget(peer){channels.delete(peer)},
   dispose(){active=false;channels.clear();recent.clear();waiting=[];log=[]}
@@ -873,6 +991,107 @@ let game=null,me=0,control=null,offset=0,code='',mode='data',screen='',picks=[],
 // A persistent conversation pane keeps drafts and focus independent of phase changes.
 let office=document.documentElement.classList.contains('work'),sheetTab=0,unread=0,seenSeq=0,chatCount=0
 const chatBox=$('chatBox'),chatLog=$('chatLog'),draft=$('message')
+// A selected file stays local until the user explicitly sends it.
+let attachment='',preparing=false,selection=0
+const filePhoto=$('filePhoto'),previewPhoto=$('previewPhoto'),photoTip=$('photoTip')
+function showPhoto(src){
+ if(!validPhoto(src))return
+ dialog('<div class="picBar"><button id="zoomPic" type="button">原始尺寸</button><button data-a="dismiss" type="button">关闭</button></div><div class="picStage"><img id="fullPic" alt="图片预览"></div>')
+ const img=$('fullPic'),zoom=$('zoomPic')
+ img.src=src
+ zoom.onclick=img.onclick=()=>{zoom.textContent=img.parentNode.classList.toggle('zoom')?'适应窗口':'原始尺寸'}
+}
+modal.addEventListener('close',()=>{if(!modal.open&&$('fullPic'))modal.replaceChildren()})
+function renderPhoto(warning=''){
+ const ready=!!attachment
+ previewPhoto.hidden=!ready
+ $('cancelPhoto').hidden=!ready&&!preparing
+ if(ready)$('localPic').src=attachment
+ else $('localPic').removeAttribute('src')
+ photoTip.classList.toggle('warn',!!warning)
+ photoTip.textContent=warning||(preparing?'正在处理图片…':ready?'待发送 · '+Math.ceil((attachment.length-23)*.75/1024)+' KB':'可粘贴截图或拖入图片')
+ draftHint()
+}
+function resetPhoto(warning=''){
+ selection++;preparing=false;attachment='';filePhoto.value=''
+ renderPhoto(warning)
+}
+async function choosePhoto(file){
+ if(!file||!game||game.solo||chatBox.hidden)return
+ resetPhoto()
+ if(!/^image\/(jpeg|png|webp|gif|avif|bmp)$/i.test(file.type))return resetPhoto('请选用 JPG、PNG 等常用图片格式')
+ if(file.size>20*1024*1024)return resetPhoto('单张图片不能超过 20 MB')
+ const token=selection,img=new Image(),url=URL.createObjectURL(file)
+ preparing=true;renderPhoto()
+ try{
+  img.src=url;await img.decode()
+  if(token!==selection)return
+  const w=img.naturalWidth,h=img.naturalHeight
+  if(!w||!h||w*h>52000000)return resetPhoto('图片尺寸过大，请先裁剪')
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+  const webp=canvas.toDataURL('image/webp').startsWith('data:image/webp')
+  let scale=Math.min(1,1920/Math.max(w,h))
+  for(let i=0;i<6;i++){
+   canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale))
+   ctx.imageSmoothingQuality='high'
+   if(!webp){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)}
+   ctx.drawImage(img,0,0,canvas.width,canvas.height)
+   if(file.type==='image/png'&&canvas.width*canvas.height<=2400000){
+    const png=canvas.toDataURL('image/png')
+    if(validPhoto(png)){attachment=png;break}
+   }
+   for(const quality of [.9,.78,.65]){
+    const src=canvas.toDataURL(webp?'image/webp':'image/jpeg',quality)
+    if(validPhoto(src)){attachment=src;break}
+   }
+   if(attachment)break
+   scale*=.75
+   await new Promise(done=>setTimeout(done,0))
+   if(token!==selection)return
+  }
+  canvas.width=canvas.height=1
+  if(!attachment)return resetPhoto('无法压缩，请换一张图片')
+  preparing=false;renderPhoto()
+  if(!chatBox.hidden&&!modal.open&&!matchMedia('(pointer:coarse)').matches)draft.focus({preventScroll:true})
+ }catch{if(token===selection)resetPhoto('无法读取图片，请换一张试试')}
+ finally{URL.revokeObjectURL(url)}
+}
+$('pickPhoto').onclick=()=>filePhoto.click()
+filePhoto.onchange=()=>choosePhoto(filePhoto.files[0])
+$('cancelPhoto').onclick=()=>{resetPhoto();draft.focus({preventScroll:true})}
+previewPhoto.onclick=()=>showPhoto(attachment)
+document.addEventListener('paste',e=>{
+ if(chatBox.hidden||modal.open||(!chatBox.contains(e.target)&&e.target.closest?.('input,textarea,[contenteditable]')))return
+ const file=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'))
+ if(file){e.preventDefault();choosePhoto(file)}
+})
+chatBox.addEventListener('dragover',e=>{
+ if(!e.dataTransfer?.types.includes('Files'))return
+ e.preventDefault();chatBox.classList.add('drag')
+})
+chatBox.addEventListener('dragleave',e=>{if(!chatBox.contains(e.relatedTarget))chatBox.classList.remove('drag')})
+chatBox.addEventListener('drop',e=>{
+ chatBox.classList.remove('drag')
+ if(!e.dataTransfer?.files.length)return
+ e.preventDefault();choosePhoto(e.dataTransfer.files[0])
+})
+function addPicture(body,row){
+ const button=document.createElement('button'),img=new Image()
+ button.className='thumb';button.type='button';button.title='放大图片';img.alt='查看图片'
+ button.onclick=()=>showPhoto(row.photo)
+ img.onload=()=>{
+  if(!button.isConnected||chatBox.hidden)return
+  const top=button.getBoundingClientRect().top,box=chatLog.getBoundingClientRect()
+  if(top>box.top&&chatLog.scrollHeight-chatLog.scrollTop-chatLog.clientHeight<img.height+52)chatScroll()
+ }
+ img.onerror=()=>{button.disabled=true;button.textContent='图片无法显示'}
+ img.src=row.photo;button.append(img)
+ body.classList.add('hasPhoto');body.replaceChildren(button)
+ if(row.text){
+  const caption=document.createElement('span')
+  caption.className='caption';caption.textContent=row.text;body.append(caption)
+ }
+}
 function chatScroll(){chatLog.scrollTop=chatLog.scrollHeight;$('jump').hidden=true}
 function chatBadge(){
  $('badge').hidden=unread===0;$('badge').textContent=unread>99?'99+':String(unread)
@@ -902,9 +1121,10 @@ function draftHint(){
  $('chatStatus').textContent=queued?'等待同步 '+queued+' 条':signal?'正在连接…':'仅当前成员 · 本页保留最近 50 条'
  const n=Array.from(draft.value).length
  $('charCount').textContent=n+' / 180'
- $('post').disabled=!draft.value.trim()||n>180||queued>=8
+ $('post').disabled=preparing||(!draft.value.trim()&&!attachment)||n>180||queued>=8
 }
 function clearChat(){
+ resetPhoto();if($('fullPic')&&modal.open)modal.close()
  openChat(false);$('chatToggle').hidden=true;chatLog.replaceChildren()
  draft.value='';unread=0;seenSeq=0;chatCount=0;chatBadge()
 }
@@ -925,6 +1145,7 @@ function populateChat(log,pending){
   const time=new Date(row.at)
   author.textContent=(row.mine?'我':row.name)+'  ·  '+(row.pending?'待同步':String(time.getHours()).padStart(2,'0')+':'+String(time.getMinutes()).padStart(2,'0'))
   author.className='by';body.className='words';body.textContent=row.text
+  if(row.photo)addPicture(body,row)
   item.append(author,body)
   chatLog.insertBefore(item,row.pending?null:chatLog.querySelector('.pendingMsg'))
  }
@@ -935,8 +1156,8 @@ function populateChat(log,pending){
 }
 function submitChat(){
  if(!game||game.solo||!control?.say||$('post').disabled)return
- if(!control.say(draft.value))return
- draft.value='';draftHint();chatScroll();draft.focus({preventScroll:true})
+ if(!control.say(draft.value,attachment))return
+ draft.value='';resetPhoto();chatScroll();draft.focus({preventScroll:true})
 }
 draft.addEventListener('input',draftHint)
 draft.addEventListener('keydown',e=>{
