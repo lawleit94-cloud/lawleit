@@ -280,6 +280,32 @@ th:first-child{width:25%}td:first-child{font-weight:bold}tr.champ{background:#ff
 .picStage.zoom img{max-width:none;max-height:none;cursor:zoom-out}
 @media(max-width:620px){#chatBox,.work #chatBox{height:min(74dvh,580px)}}
 @media(max-height:460px){#chatBox,.work #chatBox{height:94dvh;top:auto;bottom:0}.chatHead{padding:4px 10px}#message{height:32px}#jump{bottom:133px}}
+
+#chatWelcome{flex:1;min-height:0;overflow:auto;text-align:center;font-size:14px;line-height:1.65;padding:clamp(20px,8vh,76px) 20px 12px}
+#chatWelcome svg{display:block;color:var(--main);margin:0 auto 14px}
+#chatWelcome strong{font-weight:600;font-size:16px}
+#chatWelcome p{margin:7px auto 18px;color:#636d72;max-width:240px}
+#welcomeActions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#welcomeActions button{line-height:1.5;font-size:14px;font-weight:500;padding:6px 14px;border-radius:5px;color:var(--main);border:1px solid var(--border);background:white}
+#welcomeActions #newFromChat{color:white;background:var(--main);border-color:var(--main)}
+#chatBox.waiting #message{opacity:1;-webkit-text-fill-color:#777f83}
+#chatBox.waiting .compose{background:#fafafa}
+#chatBox.waiting .photoTools,#chatBox.waiting .chatMeta{display:none}
+@media(max-height:540px){#chatWelcome{padding:10px 14px}#chatWelcome svg{display:none}#chatWelcome p{margin:4px auto 9px}}
+
+.tools #offlineSeats,.work .tools #offlineSeats{background:#fff7ea;color:#88501b;border-color:#e6c496;width:auto;aspect-ratio:auto;padding:0 9px;font:600 14px/1.4 "Microsoft YaHei",sans-serif;white-space:nowrap}
+#recoveryList>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #9993}
+#recoveryList button{font-size:14px;background:#493897;border-radius:5px;color:white;padding:7px 10px}
+.work #recoveryList button{background:#187450}
+#recoveryList{margin:12px 0}
+#backRoom{color:#ffefab}
+#welcomeActions #sideReturn{width:100%;color:var(--main);background:var(--light);border-color:transparent}
+@media(max-width:500px){
+ .tools #offlineSeats,.work .tools #offlineSeats{font-size:12px;padding:0 5px}
+ .tools:has(#offlineSeats:not([hidden])){gap:4px}
+ .tools:has(#offlineSeats:not([hidden])) #viewSwap{font-size:12px;padding:0 4px}
+ .work header:has(#offlineSeats:not([hidden])) .doc strong{display:none}
+}
 </style>
 </head>
 <body class="home">
@@ -289,7 +315,8 @@ th:first-child{width:25%}td:first-child{font-weight:bold}tr.champ{background:#ff
 <div class="doc"><svg width="25" height="25" viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="4" fill="#188459"/><path stroke="#fff" stroke-width="1.4" d="M5 6h14v12H5zM5 10h14M5 14h14M10 6v12"/></svg><strong>项目进度跟踪表</strong></div>
 <div class="tools">
 <button id="viewSwap" data-a="swap" title="切换视图（F2）" aria-keyshortcuts="F2"><span id="swapword">办公模式</span><kbd>F2</kbd></button>
-<button id="chatToggle" data-a="chat" aria-expanded="false" aria-controls="chatBox" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-6 4v-4H4a1 1 0 0 1-1-1V5z"/><path d="M7 9h10m-10 4h6"/></svg><span id="chatLabel">聊天</span><i id="badge" hidden></i></button>
+<button id="offlineSeats" data-a="offline" hidden title="为离线成员复制重连链接"></button>
+<button id="chatToggle" data-a="chat" aria-expanded="false" aria-controls="chatBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-6 4v-4H4a1 1 0 0 1-1-1V5z"/><path d="M7 9h10m-10 4h6"/></svg><span id="chatLabel">聊天</span><i id="badge" hidden></i></button>
 <button data-a="sound" id="sound" aria-label="音效" title="音效"></button><button data-a="help" aria-label="玩法说明" title="玩法说明">?</button></div>
 </header>
 <main id="start">
@@ -300,6 +327,7 @@ th:first-child{width:25%}td:first-child{font-weight:bold}tr.champ{background:#ff
 <button class="btn gold" data-a="create"><svg viewBox="0 0 22 22" fill="currentColor"><path d="M9 2h4v7h7v4h-7v7H9v-7H2V9h7z"/></svg>创建房间</button>
 <button class="btn aqua" data-a="join"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v2h2v6h-2v2H9v-2H7V4h2zM7 14h10v2h3v2h2v4H2v-4h2v-2h3z"/></svg>加入房间</button>
 </div>
+<button id="backRoom" class="smallplay" data-a="rejoin" hidden>重新加入</button>
 <button class="smallplay" data-a="solo"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 1h2v1h2v1h2v2h2v1h2v2h-2v1H8v2H6v1H4v1H2z"/></svg>单人试玩</button>
 </div>
 </main>
@@ -307,6 +335,16 @@ th:first-child{width:25%}td:first-child{font-weight:bold}tr.champ{background:#ff
 <div id="toast" role="status" aria-live="polite"></div>
 <aside id="chatBox" hidden aria-label="成员消息">
  <div class="chatHead"><div><strong id="chatTitle">房间聊天</strong><span id="chatPeople"></span></div><button data-a="chat" aria-label="收起" title="收起（Esc）">×</button></div>
+ <div id="chatWelcome" hidden>
+  <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5h19a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H16l-8 6v-6a4 4 0 0 1-4-4V10a5 5 0 0 1 5-5Z"/><path d="M11 13h14m-14 5h9"/></svg>
+  <strong id="welcomeTitle"></strong>
+  <p id="welcomeNote"></p>
+  <div id="welcomeActions">
+   <button type="button" data-a="rejoin" id="sideReturn" hidden>重新加入上次协作</button>
+   <button type="button" data-a="create" id="newFromChat">发起协作</button>
+   <button type="button" data-a="join" id="joinFromChat">用编号加入</button>
+  </div>
+ </div>
  <div id="chatLog" role="log" aria-live="polite" aria-relevant="additions"></div>
  <button id="jump" data-a="jump" hidden>查看新消息</button>
  <form id="chatForm">
@@ -889,10 +927,43 @@ function conversation(id,host,send,person,handler){
   dispose(){active=false;channels.clear();recent.clear();waiting=[];log=[]}
  }
 }
-function roomController(code,host,name,mode,handler){
- const storeKey='ot-player:'+code
- let id=hex(12)
- try{if(!host){id=sessionStorage.getItem(storeKey)||id;sessionStorage.setItem(storeKey,id)}}catch{}
+// A fresh connection ID keeps delayed leave packets away from a recovered seat.
+// Store only a short-lived, rotating rejoin ticket. The room code and messages stay out of local storage.
+const seatCache=new Map(),ticketLife=24*60*60*1000
+const ticketOK=x=>typeof x==='string'&&/^[a-f0-9]{48}$/.test(x)
+async function ticketHash(value){
+ const bytes=await crypto.subtle.digest('SHA-256',enc.encode('ot-seat/'+value))
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+}
+function cachedSeat(key){
+ let best
+ for(let source of [()=>sessionStorage,()=>localStorage,()=>seatCache]){
+  try{
+   const db=source(),data=JSON.parse(db===seatCache?db.get(key)||'null':db.getItem(key))
+   if(data?.until>Date.now()&&ticketOK(data.secret)){
+    if(!best||best.alias===data.alias&&data.until>best.until)best=data
+    continue
+   }
+   if(data){if(db===seatCache)db.delete(key);else db.removeItem(key)}
+  }catch{}
+ }
+ return best
+}
+function rememberSeat(key,secret,alias){
+ const value=JSON.stringify({secret,alias,until:Date.now()+ticketLife})
+ seatCache.set(key,value)
+ try{sessionStorage.setItem(key,value)}catch{}
+ try{
+  for(let j=localStorage.length-1;j>=0;j--){
+   const k=localStorage.key(j)
+   if(k?.startsWith('ot-seat-v2:')&&JSON.parse(localStorage.getItem(k))?.until<Date.now())localStorage.removeItem(k)
+  }
+  localStorage.setItem(key,value)
+ }catch{}
+}
+function roomController(code,host,name,mode,handler,recovery='',autoName=false){
+ const id=hex(12),secret=hex(24),tickets=new Map(),invites=new Map(),checking=new Set()
+ let storeKey='',seatAlias='',pass={},ticketReady=host
  let keys=[id],lastSeen=[Date.now()],acks={},blocked=new Set(),msg=null,link,stopped=false
  let connected=false,lastPacket=0,started=Date.now(),seq=0,latest=-1,server,ref,joined=false
  function send(m){if(link)link.send(m)}
@@ -900,12 +971,58 @@ function roomController(code,host,name,mode,handler){
  function state(){
   send({type:'state',s:server,keys,seq:++seq,acks,time:Date.now(),chatKey:chat.hello().chatKey})
  }
- function local(){handler.show(JSON.parse(JSON.stringify(server)),0,0);state()}
+ function local(){
+  if(server.phase==='lobby')for(let n=keys.length-1;n>0;n--)if(!server.players[n].online)removeSeat(n,false)
+  handler.show(JSON.parse(JSON.stringify(server)),0,0);state()
+ }
+ function removeSeat(i,notify=true){
+  const key=keys[i]
+  blocked.add(key);chat.forget(key);tickets.delete(key);invites.delete(key);delete acks[key]
+  if(notify)send({type:'removed',key})
+  keys.splice(i,1);lastSeen.splice(i,1);server.players.splice(i,1)
+ }
  function kick(i){
-  if(!host||i<1||!keys[i]||server.phase!=='lobby')return
-  let key=keys[i];blocked.add(key);chat.forget(key);send({type:'removed',key})
-  keys.splice(i,1);lastSeen.splice(i,1);server.players.splice(i,1);delete acks[key]
-  ref.update()
+  if(!host||!isIn(i,keys.length)||!i||server.phase!=='lobby')return
+  removeSeat(i);ref.update()
+ }
+ function issue(i){
+  if(!host||!isIn(i,keys.length)||!i||server.phase==='lobby'||server.players[i].online)return ''
+  const token=hex(24)
+  invites.set(keys[i],{token,until:Date.now()+600000})
+  return token
+ }
+ async function admit(m){
+  const next=m.id
+  if(checking.has(next))return
+  checking.add(next)
+  try{
+   const claim=ticketOK(m.resume)?await ticketHash(m.resume):''
+   if(stopped||keys.includes(next)||blocked.has(next))return
+   const hash=typeof m.proof==='string'&&/^[a-f0-9]{64}$/.test(m.proof)?m.proof:''
+   let i=claim&&hash?keys.findIndex((key,n)=>n>0&&tickets.get(key)===claim):-1
+   if(m.recovery){
+    i=keys.findIndex((key,n)=>{
+     const offer=invites.get(key)
+     return n>0&&!server.players[n].online&&offer&&offer.until>Date.now()&&offer.token===m.recovery
+    })
+    if(i<1){send({type:'expired',key:next});return}
+   }
+   if(i>0){
+    // Preserve the seat index, nickname, submitted answer and turn. Rotate the transport and chat keys.
+    const old=keys[i]
+    blocked.add(old);chat.forget(old);invites.delete(old);tickets.delete(old);delete acks[old]
+    keys[i]=next;lastSeen[i]=Date.now();server.players[i].online=true
+    send({type:'replaced',key:old})
+   }else{
+    if(server.phase!=='lobby'||keys.length>=4){send({type:'full',key:next,playing:server.phase!=='lobby',offline:server.players.some(p=>!p.online)});return}
+    i=keys.length;keys.push(next);lastSeen.push(Date.now())
+    let n=cleanName(m.name)||avatars[i]
+    if(server.players.some(p=>p.name===n))n=Array.from(n).slice(0,6).join('')+'·'+(i+1)
+    server.players.push({name:n,online:true,ready:false})
+   }
+   if(hash)tickets.set(next,hash)
+   chat.bind(next,m.chatKey,m.cursor);ref.update()
+  }finally{checking.delete(next)}
  }
  function message(m){
   if(stopped)return
@@ -913,17 +1030,21 @@ function roomController(code,host,name,mode,handler){
   if(host){
    if(!m||m.type!=='player'||typeof m.id!=='string'||!/^[a-f0-9]{24}$/.test(m.id))return
    let i=keys.indexOf(m.id)
+   if(blocked.has(m.id)){if(!m.leave)send({type:'removed',key:m.id});return}
    if(i<0){
-    if(blocked.has(m.id)){send({type:'removed',key:m.id});return}
-    if(m.leave)return
-    if(server.phase!=='lobby'||keys.length>=4){send({type:'full',key:m.id});return}
-    i=keys.length;keys.push(m.id);lastSeen.push(Date.now())
-    let n=cleanName(m.name)||avatars[i]
-    if(server.players.some(p=>p.name===n))n=Array.from(n).slice(0,6).join('')+'·'+(i+1)
-    server.players.push({name:n,online:true,ready:false});chat.bind(m.id,m.chatKey,m.cursor);ref.update();return
+    if(m.leave){blocked.add(m.id);return}
+    admit(m);return
    }
    if(i===0)return
-   if(m.leave){if(server.phase==='lobby'){kick(i);setTimeout(()=>blocked.delete(m.id),3500);}else {lastSeen[i]=0;server.players[i].online=false;ref.update()}return}
+   if(m.leave){
+    if(server.phase==='lobby')removeSeat(i,false)
+    else{
+     blocked.add(m.id);lastSeen[i]=0;server.players[i].online=false
+     chat.forget(m.id)
+    }
+    ref.update();return
+   }
+   invites.delete(m.id)
    chat.bind(m.id,m.chatKey,m.cursor,!server.players[i].online||m.need===true)
    lastSeen[i]=Date.now()
    if(!server.players[i].online){server.players[i].online=true;ref.update()}
@@ -933,22 +1054,41 @@ function roomController(code,host,name,mode,handler){
     state()
    }else if(m.need)state()
   }else if(m.type==='state'&&Array.isArray(m.keys)&&m.keys.includes(id)&&m.seq>latest){
+   if(!joined&&storeKey){rememberSeat(storeKey,secret,seatAlias);pass={proof:pass.proof}}
    latest=m.seq;lastPacket=Date.now();joined=true;chat.bind(m.keys[0],m.chatKey)
    if(m.acks?.[id]===msg?.mid)msg=null
    if(msg&&(msg.phase!==m.s.phase||msg.round!==m.s.round||msg.turn!==m.s.turn))msg=null
    handler.show(m.s,m.keys.indexOf(id),Date.now()-m.time)
   }else if(m.type==='close'&&joined)handler.error('房主已结束游戏')
-  else if(m.key===id&&m.type==='full')handler.error('房间已满，或这局已经开始')
-  else if(m.key===id&&m.type==='removed'){try{sessionStorage.removeItem(storeKey)}catch{}handler.error('你已离开房间')}
+  else if(m.key===id&&m.type==='full'&&!joined){
+   handler.error(m.playing&&m.offline?'请让房主点击「离线」复制你的专属重连链接，再用链接加入。':'房间已满，或这局已经开始')
+  }else if(m.key===id&&m.type==='expired'&&!joined)handler.error('重连链接已失效，请联系房主重新生成。')
+  else if(m.key===id&&m.type==='replaced')handler.error('该席位已在另一页面恢复。')
+  else if(m.key===id&&m.type==='removed')handler.error('你已离开房间')
  }
  function heartbeat(){
   if(stopped)return
   if(host){
-   server.players.forEach((p,i)=>{
-    if(i&&p.online&&Date.now()-lastSeen[i]>17000){p.online=false;p.ready=false;ref.update()}
-   })
-   if(server.players.length>1)state()
-  }else send({type:'player',id,name,...chat.hello(),need:!joined||Date.now()-lastPacket>5200,...msg})
+   let changed=false
+   for(let i=1;i<server.players.length;i++){
+    const p=server.players[i]
+    if(p.online&&Date.now()-lastSeen[i]>17000){p.online=false;p.ready=false;chat.forget(keys[i]);changed=true}
+   }
+   if(changed)ref.update()
+   else if(server.players.length>1)state()
+  }else if(ticketReady)send({type:'player',id,name,...pass,...chat.hello(),need:!joined||Date.now()-lastPacket>5200,...msg})
+ }
+ if(!host){
+  Promise.all([ticketHash('room/'+code),ticketHash(secret),ticketHash('name/'+name)]).then(([bucket,proof,alias])=>{
+   if(stopped)return
+   storeKey='ot-seat-v2:'+bucket
+   const old=cachedSeat(storeKey)
+   const resume=!recovery&&old&&(autoName||alias===old.alias||!old.alias)?old.secret:''
+   seatAlias=alias
+   pass={proof,resume,recovery}
+   ticketReady=true
+   if(connected)heartbeat()
+  }).catch(()=>{if(!stopped)handler.error('无法初始化联机，请在系统浏览器中打开')})
  }
  if(host){server=createGame(mode,name,false);ref=referee(server,local);local()}
  cable(code,message,n=>{connected=n>0;if(connected)heartbeat()}).then(c=>{link=c;if(stopped)c.close()}).catch(e=>handler.error(e.message))
@@ -960,15 +1100,16 @@ function roomController(code,host,name,mode,handler){
   handler.signal(connected&&(host||joined&&elapsed<9500),elapsed)
  },700)
  return {
-  kick,say:chat.say,
+  kick,issue,say:chat.say,
   act(action,s){
    if(host)return ref.act(0,action)
    msg={action,mid:hex(8),phase:s.phase,turn:s.turn,round:s.round}
    heartbeat()
   },
   close(){
+   if(stopped)return
    stopped=true;chat.dispose();clearInterval(slow);clearInterval(fast)
-   send(host?{type:'close'}:{type:'player',id,leave:true})
+   if(host||joined)send(host?{type:'close'}:{type:'player',id,leave:true})
    setTimeout(()=>link?.close(),250)
   }
  }
@@ -1061,12 +1202,12 @@ filePhoto.onchange=()=>choosePhoto(filePhoto.files[0])
 $('cancelPhoto').onclick=()=>{resetPhoto();draft.focus({preventScroll:true})}
 previewPhoto.onclick=()=>showPhoto(attachment)
 document.addEventListener('paste',e=>{
- if(chatBox.hidden||modal.open||(!chatBox.contains(e.target)&&e.target.closest?.('input,textarea,[contenteditable]')))return
+ if(draft.disabled||chatBox.hidden||modal.open||(!chatBox.contains(e.target)&&e.target.closest?.('input,textarea,[contenteditable]')))return
  const file=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'))
  if(file){e.preventDefault();choosePhoto(file)}
 })
 chatBox.addEventListener('dragover',e=>{
- if(!e.dataTransfer?.types.includes('Files'))return
+ if(draft.disabled||!e.dataTransfer?.types.includes('Files'))return
  e.preventDefault();chatBox.classList.add('drag')
 })
 chatBox.addEventListener('dragleave',e=>{if(!chatBox.contains(e.relatedTarget))chatBox.classList.remove('drag')})
@@ -1096,24 +1237,88 @@ function chatScroll(){chatLog.scrollTop=chatLog.scrollHeight;$('jump').hidden=tr
 function chatBadge(){
  $('badge').hidden=unread===0;$('badge').textContent=unread>99?'99+':String(unread)
 }
-function openChat(show){
- if(show&&(!game||game.solo))return
+let recentRoom='',pendingRecovery=''
+function resumeLast(){
+ if(game||control||!recentRoom)return
+ joinCode=recentRoom;pendingRecovery='';chatCollapsed=false
+ setup('join')
+ openRoom()
+}
+function refreshOffline(){
+ const ids=[]
+ if(game&&!game.solo&&me===0&&game.phase!=='lobby')game.players.forEach((p,i)=>{if(i&&!p.online)ids.push(i)})
+ const btn=$('offlineSeats')
+ btn.hidden=!ids.length
+ btn.textContent='离线 '+ids.length
+ if($('recoveryList')&&modal.open){
+  if(!ids.length)modal.close()
+  else if($('recoveryList').dataset.seats!==ids.join(','))showRecoveries()
+ }
+ return ids
+}
+function showRecoveries(){
+ if(!game||game.solo||me!==0||game.phase==='lobby')return
+ let ids=game.players.map((p,i)=>i&&!p.online?i:0).filter(Boolean)
+ if(!ids.length)return
+ dialog('<h2>离线成员</h2><p class="sub">原浏览器可用原链接重新加入。换设备时，请将专属链接单独发给对应成员。链接 10 分钟内有效，仅可使用一次。</p><div id="recoveryList" data-seats="'+ids.join(',')+'">'+ids.map(i=>'<div><b>'+who(i)+'</b><button type="button" data-a="recover" data-v="'+i+'">复制重连链接</button></div>').join('')+'</div>'+button('dismiss','关闭','paper'))
+}
+async function recoveryLink(i){
+ const token=control?.issue?.(i)
+ if(!token){modal.close();toast('席位状态已改变，请重新查看');return}
+ const name=who(i),rawName=game.players[i].name,url=invitationURL()+'.'+token
+ modal.close()
+ try{await navigator.clipboard.writeText(url);toast('重连链接已复制，请只发给 '+rawName)}
+ catch{dialog('<h2>'+name+' 的重连链接</h2><p class="sub">复制并单独发送给本人，10 分钟内有效。</p><input id="sharelink" readonly value="'+esc(url)+'">'+button('dismiss','完成'));$('sharelink').select()}
+}
+function invitationURL(){
+ const url=location.protocol==='file:'?'https://lawleit94-cloud.github.io/lawleit/':location.href.split('#')[0].split('?')[0]
+ return url+(office?'?view=sheet':'?view=arcade')+'&v=4#'+code
+}
+let chatCollapsed=false
+function chatWide(){return matchMedia('(min-width:1000px)').matches}
+function openChat(show,focus=true){
  chatBox.hidden=!show
  $('chatToggle').setAttribute('aria-expanded',String(show))
  document.body.classList.toggle('withChat',show)
  if(show){
   unread=0;chatBadge();chatScroll()
-  if(!matchMedia('(pointer:coarse)').matches&&game?.phase!=='defend')draft.focus({preventScroll:true})
+  if(focus&&!draft.disabled&&!matchMedia('(pointer:coarse)').matches&&game?.phase!=='defend')draft.focus({preventScroll:true})
  }else if(chatBox.contains(document.activeElement))document.activeElement.blur()
 }
+function toggleChat(){
+ chatCollapsed=!chatBox.hidden
+ openChat(!chatCollapsed)
+}
 function chatMeta(){
- let active=!!game&&!game.solo
- $('chatToggle').hidden=!active
- if(!active){openChat(false);return}
- $('chatPeople').textContent=game.players.filter(p=>p.online).length+' / 4 在线'
+ const active=!!game&&!game.solo
  $('chatLabel').textContent=office?'批注':'聊天'
  $('chatTitle').textContent=office?'协作批注':'房间聊天'
- draft.placeholder=office?'添加批注…':'输入消息…'
+ $('chatToggle').title=office?'协作批注 · 文字和图片':'房间聊天 · 文字和图片'
+ $('chatWelcome').hidden=active
+ chatLog.hidden=!active
+ chatBox.classList.toggle('waiting',!active)
+ draft.disabled=$('pickPhoto').disabled=!active
+ if(!active){
+  const solo=game?.solo||screen==='solo',waiting=screen==='play'&&!game
+  const join=screen==='join',create=screen==='create'
+  $('chatPeople').textContent=''
+  $('jump').hidden=true
+  $('welcomeActions').hidden=screen!=='home'
+  $('backRoom').hidden=$('sideReturn').hidden=!recentRoom
+  $('sideReturn').textContent=office?'重新加入上次协作':'回到上次房间'
+  $('newFromChat').textContent=office?'发起协作':'新建房间'
+  $('joinFromChat').textContent=office?'用编号加入':'用房间码加入'
+  $('welcomeTitle').textContent=solo?(office?'本地演练':'单人试玩'):waiting?'正在连接…':office?'与协作成员交流':'和房间成员聊天'
+  $('welcomeNote').textContent=solo?(office?'本地演练没有在线成员。返回后新建或加入协作，即可使用批注。':'试玩中只有电脑同事。返回后创建或加入房间即可聊天。'):
+   waiting?'连接成功后即可发送文字和图片。':
+   join?(office?'在表格中确认加入后，就能发送文字和图片。':'确认入座后就可以聊天了。'):
+   create?(office?'点击表格中的「创建协作」，再复制链接邀请其他成员。':'创建房间后，复制邀请链接给朋友。'):
+   office?'新建或加入协作后，即可发送文字和图片，无需等满四人。':'创建或加入房间就能发文字和图片，不用等到开局。'
+  draft.placeholder=solo?(office?'本地演练无法发送批注':'单人试玩无法发送消息'):waiting?'正在连接…':office?'加入协作后可发送批注':'进入房间后可发送消息'
+ }else{
+  $('chatPeople').textContent=game.players.filter(p=>p.online).length+' / 4 在线'
+  draft.placeholder=office?'添加批注…':'输入消息…'
+ }
  draftHint()
 }
 function draftHint(){
@@ -1121,11 +1326,11 @@ function draftHint(){
  $('chatStatus').textContent=queued?'等待同步 '+queued+' 条':signal?'正在连接…':'仅当前成员 · 本页保留最近 50 条'
  const n=Array.from(draft.value).length
  $('charCount').textContent=n+' / 180'
- $('post').disabled=preparing||(!draft.value.trim()&&!attachment)||n>180||queued>=8
+ $('post').disabled=draft.disabled||preparing||(!draft.value.trim()&&!attachment)||n>180||queued>=8
 }
 function clearChat(){
  resetPhoto();if($('fullPic')&&modal.open)modal.close()
- openChat(false);$('chatToggle').hidden=true;chatLog.replaceChildren()
+ openChat(false);chatLog.replaceChildren()
  draft.value='';unread=0;seenSeq=0;chatCount=0;chatBadge()
 }
 function populateChat(log,pending){
@@ -1187,7 +1392,7 @@ function switchOffice(){
  office=!office;sheetTab=0;sheetTitle();skyline();renderTown(performance.now())
  try{localStorage.setItem('work-view',office?'sheet':'arcade')}catch{}
  try{let u=new URL(location.href);u.searchParams.set('view',office?'sheet':'arcade');history.replaceState(null,'',u.href)}catch{}
- if(office){openChat(false);ac?.suspend?.()?.catch(()=>{})}
+ if(office)ac?.suspend?.()?.catch(()=>{})
  if(!office&&!muted)ac?.resume?.()?.catch(()=>{})
  if(game)renderSession(game)
  else if(['create','join','solo'].includes(screen))setup(screen)
@@ -1197,13 +1402,15 @@ function switchOffice(){
  for(const id in fields)if($(id))$(id).value=fields[id]
  if(prev&&$(prev)&&prev!=='message')$(prev).focus({preventScroll:true})
  chatMeta()
+ if(!game)openChat(office&&chatWide()&&!chatCollapsed,false)
 }
 function waitingForRoom(){
+ chatMeta()
  if(office)return sheet()
  panel(closeX+caption('正在连接')+'<h2>寻找工位中…</h2><p class="code">'+esc(code)+'</p><p id="connectNote" class="note">正在联系房主，请稍候</p>'+button('retry','返回检查房间码','paper'))
 }
 function sheetHelp(){
- dialog('<h2>操作说明</h2><div class="rules"><p><b>建立协作</b><br>发起人复制协作链接，邀请另外三人加入。四人就绪后即可开始。也可选择本地演练。</p><p><b>汇总数据</b><br>填报方式下，每项高于一人得 1 分，凌晨 4 点前算次日。互评方式下，每票 1 分。总分最高者负责复核，并列时随机指定。</p><p><b>复核序列</b><br>在 7 秒内按提示输入数字 1 至 4，三次通过两次即可结项。也可按左、上、下、右，分别对应 1、2、3、4。</p><p><b>批注与视图</b><br>批注发给已加入的成员。按 Esc 收起。按 F2 切换视图，计时继续。请使用代号和虚构数据。</p></div>'+button('dismiss','知道了'))
+ dialog('<h2>操作说明</h2><div class="rules"><p><b>建立协作</b><br>发起人复制协作链接，邀请另外三人加入。四人就绪后即可开始。也可选择本地演练。</p><p><b>汇总数据</b><br>填报方式下，每项高于一人得 1 分，凌晨 4 点前算次日。互评方式下，每票 1 分。总分最高者负责复核，并列时随机指定。</p><p><b>复核序列</b><br>在 7 秒内按提示输入数字 1 至 4，三次通过两次即可结项。也可按左、上、下、右，分别对应 1、2、3、4。</p><p><b>批注与视图</b><br>点「重新加入」或在原浏览器打开原链接可返回。换设备时，发起人可点击「离线」复制专属重连链接。<br>点击右上角「批注」可展开侧栏。进入协作后即可发送文字和图片，无需等齐四人。按 Esc 收起。按 F2 切换视图，计时继续。请使用代号和虚构数据。</p></div>'+button('dismiss','知道了'))
 }
 function sheet(s=null){
  if(!office)return
@@ -1227,6 +1434,7 @@ function sheet(s=null){
  const full=(x,cl='')=>row(cl,cell(x,8))
  const line=(title,content,cl='')=>row(cl,cell(title,2,'field'),cell(content,6,'value'))
  const actionLine=(title,html)=>line(title,'<div class="actions">'+html+'</div>','ops')
+ const quickBack=recentRoom?op('rejoin','重新加入','primary'):''
  const modeName=vote?'交叉评议':'个人填报'
  const state=active?ph:setupPage?(joining?'加入协作':solo?'本地演练':'新建协作'):screen==='play'?'正在连接':'待录入'
  const progress=p==='defend'||p==='prepare'||p==='choose'||p==='hit'
@@ -1267,8 +1475,10 @@ function sheet(s=null){
   members()
   if(s?.matrix)results()
   if(s?.history?.length)historyRows()
-  if(!active)line('说明','加入协作后显示成员及处理状态。')
-  actionLine('操作',op('sheetTab','返回进度跟踪','primary',0))
+  if(!active&&screen==='home'){
+   line('说明','新建或加入协作后，可在右上角「批注」中发送文字和图片。')
+   actionLine('操作',quickBack+op('create','新建协作',recentRoom?'':'primary')+op('join','加入协作')+op('sheetTab','返回进度跟踪','',0))
+  }else actionLine('操作',op('sheetTab','返回进度跟踪','primary',0))
  }else if(setupPage){
   line('成员代号','<input id="name" maxlength="8" autocomplete="off" aria-label="成员代号" placeholder="可留空，自动分配代号" value="'+esc(nickname)+'">')
   if(joining)line('协作编号','<input id="code" aria-label="协作编号" autocomplete="off" autocapitalize="characters" required value="'+esc(joinCode)+'" placeholder="输入 12 位编号或粘贴协作链接">')
@@ -1281,7 +1491,7 @@ function sheet(s=null){
    line('协作编号',esc(code));line('连接状态','<span id="connectNote">正在联系发起人…</span>')
    actionLine('操作',op('retry','修改编号')+op('back','返回'))
   }else{
-   actionLine('协作方式',op('create','新建协作','primary')+op('join','加入协作')+op('solo','本地演练'))
+   actionLine('协作方式',quickBack+op('create','新建协作',recentRoom?'':'primary')+op('join','加入协作')+op('solo','本地演练'))
    line('填写说明','新建协作后可复制链接，也可凭编号加入已有协作。')
   }
   processRows()
@@ -1389,15 +1599,18 @@ function rules(){
 function drop(){
  clearChat();sheetTab=0;
  if(control){control.close();control=null}
- game=null;code='';signal='';offset=0;lastKey='';lastRev=0;me=0;typed=[];locked=false;picks=[]
+ game=null;code='';signal='';offset=0;lastKey='';lastRev=0;me=0;typed=[];locked=false;picks=[];refreshOffline()
 }
 function home(){
  if(modal.open)modal.close();drop();screen='home';stage.hidden=true;stage.innerHTML='';start.hidden=false;document.body.classList.add('home');window.scrollTo(0,0)
  if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
- if(office)sheet()
+ chatMeta()
+ if(office){sheet();if(!chatCollapsed&&chatWide())openChat(true,false)}
 }
 function setup(which){
- screen=which;sheetTab=0;if(office)return sheet();let join=which==='join',solo=which==='solo'
+ screen=which;sheetTab=0;chatMeta()
+ if(!office||!chatWide()||which==='solo')openChat(false)
+ if(office)return sheet();let join=which==='join',solo=which==='solo'
  let heading=join?'加入房间':solo?'单人试玩':'创建房间'
  panel(closeX+'<div class="hero">'+sprite(join?1:solo?2:0,'happy')+'</div><h2>'+heading+'</h2><p class="sub">'+(join?'输入房间码，找到你的工位':solo?'三位电脑同事已到岗，随时开局':'你是房主，再叫上三位朋友')+'</p>'+
  '<form id="setup"><label class="txt" for="name">你的昵称</label><input id="name" autocomplete="off" maxlength="8" placeholder="不填就用随机昵称" value="'+esc(nickname)+'">'+
@@ -1407,7 +1620,8 @@ function setup(which){
  '<p class="note">'+(solo?'试玩无需联网，也不读取你的考勤。':'请使用昵称和虚构数据。房间消息加密后由公共服务转发，仅向朋友分享房间码。')+'</p>')
 }
 function openRoom(){
- let name=cleanName($('name').value)||(office?'成员'+(100+dice(900)):sample(['摸鱼','周一','下班','奶茶','咖啡','带薪','加班','工位'])+sample(['超人','团子','选手','搭子','队长','小熊','酱','小猫'])+dice(10))
+ const custom=cleanName($('name').value)
+ let name=custom||(office?'成员'+(100+dice(900)):sample(['摸鱼','周一','下班','奶茶','咖啡','带薪','加班','工位'])+sample(['超人','团子','选手','搭子','队长','小熊','酱','小猫'])+dice(10))
  nickname=name;let solo=screen==='solo',host=screen!=='join'
  if(solo){
   screen='play';let g=createGame(mode,name,true);if(office)g.players.slice(1).forEach((p,i)=>p.name='成员'+(i+2))
@@ -1416,10 +1630,13 @@ function openRoom(){
   control={act:a=>ref.act(0,a),close:()=>clearInterval(t)}
   ref.act(0,{type:'start'});return
  }
- code=host?makeCode():$('code').value.split('#').pop().replace(/[\s-]/g,'').toUpperCase()
+ const parts=host?[]:$('code').value.split('#').pop().trim().split('.')
+ code=host?makeCode():parts[0].replace(/[\s-]/g,'').toUpperCase()
+ const recovery=host?'':(parts[1]||((code===joinCode)&&pendingRecovery)||'').toLowerCase()
+ if(recovery&&!ticketOK(recovery)){toast('请检查重连链接是否完整');return}
  if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code)){toast('房间码为 12 位，请核对后再试');code='';return}
  screen='play';sheetTab=0;signal='正在连接联机服务…'
- if(!host){joinCode=code;waitingForRoom()}
+ if(!host){joinCode=code;pendingRecovery=recovery;waitingForRoom()}
  control=roomController(code,host,name,mode,{
   show:view,chat:populateChat,
   signal(ok,ms){
@@ -1429,8 +1646,13 @@ function openRoom(){
    if($('connectNote'))$('connectNote').textContent=officeCopy(signal)
    if($('invite'))$('invite').disabled=!ok
   },
-  error(e){home();toast(e)}
- })
+  error(e){
+   if(['你已离开房间','房主已结束游戏','该席位已在另一页面恢复。'].includes(e))recentRoom=''
+   pendingRecovery='';home()
+   if(e.includes('重连链接'))dialog('<h2>暂时无法加入</h2><p class="sub">'+esc(officeCopy(e))+'</p>'+button('dismiss','知道了'))
+   else toast(e)
+  }
+ },recovery,!custom)
 }
 function who(i){return esc(game.players[i]?.name||'同事')}
 function seats(s){
@@ -1508,8 +1730,17 @@ function view(s,i,delta){
  let changed=lastKey!==key
  offset=delta
  if(!changed&&s.rev===lastRev)return
+ const entered=!game&&!s.solo
  game=s;me=i;lastRev=s.rev;lastKey=key
- if(!changed&&(s.phase==='input'&&!s.submitted[me]||s.phase==='defend'))return
+ if(entered){
+  recentRoom=i>0?code:''
+  if(i>0){
+   pendingRecovery=''
+   try{history.replaceState(null,'',location.pathname+location.search+'#'+code)}catch{}
+  }
+ }
+ refreshOffline()
+ if(!changed&&(s.phase==='input'&&!s.submitted[me]||s.phase==='defend')){chatMeta();return}
  if(changed){
   sheetTab=0
   if(s.phase==='defend'&&i===s.winner){
@@ -1525,6 +1756,7 @@ function view(s,i,delta){
   window.scrollTo(0,0)
  }
  renderSession(s)
+ if(entered&&chatWide()&&!chatCollapsed)openChat(true,false)
 }
 function renderSession(s){
  chatMeta()
@@ -1557,8 +1789,7 @@ function pad(n){
  }
 }
 async function copyInvite(){
- let url=location.protocol==='file:'?'https://lawleit94-cloud.github.io/lawleit/':location.href.split('#')[0].split('?')[0]
- let link=url+(office?'?view=sheet':'?view=arcade')+'#'+code
+ const link=invitationURL()
  try{await navigator.clipboard.writeText(link);toast(office?'协作链接已复制':'邀请链接已复制，发给三位朋友吧')}
  catch{dialog('<h2>'+(office?'邀请成员':'邀请朋友')+'</h2><p class="sub">选中并复制下面的链接</p><input id="sharelink" readonly value="'+esc(link)+'">'+button('dismiss','完成'));$('sharelink').select()}
 }
@@ -1581,7 +1812,7 @@ document.addEventListener('click',e=>{
  if(!['pad','swap','chat','jump'].includes(a))music([523])
  switch(a){
  case 'swap':switchOffice();break
- case 'chat':openChat(chatBox.hidden);break
+ case 'chat':toggleChat();break
  case 'jump':chatScroll();break
  case 'sheetTab':
   if(sheetTab===n)return
@@ -1601,6 +1832,9 @@ document.addEventListener('click',e=>{
  case 'kick':dialog('<h2>移出 '+who(n)+'？</h2><p>移出后，该席位可以重新加入其他人。</p>'+button('remove','确认移出')+button('dismiss','取消','paper'));modal.dataset.index=n;modal.dataset.rev=game.rev;break
  case 'remove':modal.close();if(+modal.dataset.rev===game?.rev)control.kick(+modal.dataset.index);else toast('工位已变化，请重新选择');break
  case 'invite':copyInvite();break
+ case 'rejoin':resumeLast();break
+ case 'offline':showRecoveries();break
+ case 'recover':recoveryLink(n);break
  case 'attack':action('attack',n);break
  case 'pad':pad(n);break
  case 'vote':
@@ -1610,7 +1844,7 @@ document.addEventListener('click',e=>{
  case 'review':dialog('<h2>评选结果</h2>'+score(game)+button('dismiss','关闭'));break
  case 'leave':
   if(game.solo||me!==0&&game.phase==='lobby'){home();break}
-  dialog('<h2>'+(office?(me===0?'结束本次协作？':'退出本次协作？'):(me===0?'要解散房间吗？':'要离开这局吗？'))+'</h2><p>'+officeCopy(me===0?'其他人的游戏也会结束。':'回到同一标签页，用房间码可重新加入。')+'</p>'+button('exit','确认退出')+button('dismiss',office?'取消':'继续玩','paper'));break
+  dialog('<h2>'+(office?(me===0?'结束本次协作？':'退出本次协作？'):(me===0?'要解散房间吗？':'要离开这局吗？'))+'</h2><p>'+officeCopy(me===0?'其他人的游戏也会结束。':'可点「重新加入」或在原浏览器打开邀请链接。换设备时请向房主索取重连链接。')+'</p>'+button('exit','确认退出')+button('dismiss',office?'取消':'继续玩','paper'));break
  case 'exit':modal.close();home();break
  case 'reset':dialog(office?'<h2>返回准备页？</h2><p>所有成员需重新确认，当前批次数据将清空。</p>'+button('return','返回准备页')+button('dismiss','取消','paper'):'<h2>中止本局？</h2><p>所有人一起回到等候室，重新准备。</p>'+button('return','返回等候室')+button('dismiss','继续玩','paper'));break
  case 'return':modal.close();action('return');break
@@ -1620,17 +1854,18 @@ document.addEventListener('keydown',e=>{
  if(e.repeat||e.isComposing)return
  if(e.key==='F2'){e.preventDefault();switchOffice();return}
  if(modal.open)return
- if(e.key==='Escape'&&!chatBox.hidden){e.preventDefault();openChat(false);return}
+ if(e.key==='Escape'&&!chatBox.hidden){e.preventDefault();toggleChat();return}
  if(game?.phase!=='defend'||me!==game.winner||e.target.closest?.('input,textarea,select,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return
  let n=office&&/^[1-4]$/.test(e.key)?Number(e.key)-1:['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key)
  if(n>=0){e.preventDefault();pad(n)}
 })
 window.addEventListener('beforeunload',e=>{if(game&&!game.solo&&me===0){e.preventDefault();e.returnValue=true}})
 function readInvite(){
- const hash=location.hash.slice(1).toUpperCase()
- if(!control&&/^[A-HJ-NP-Z2-9]{12}$/.test(hash)){joinCode=hash;setup('join')}
+ const [raw,ticket='']=location.hash.slice(1).split('.')
+ const hash=raw.toUpperCase()
+ if(!control&&/^[A-HJ-NP-Z2-9]{12}$/.test(hash)){joinCode=hash;pendingRecovery=ticket.toLowerCase();setup('join')}
 }
-soundUI();sheetTitle();if(office)sheet();readInvite();window.addEventListener('hashchange',readInvite)
+soundUI();sheetTitle();chatMeta();if(office){sheet();if(chatWide())openChat(true,false)}readInvite();window.addEventListener('hashchange',readInvite)
 
 </script>
 </body>
