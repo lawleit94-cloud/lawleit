@@ -27,6 +27,7 @@ jobs:
           const html = fs.readFileSync('index.html','utf8')
           const src = html.split('<script>')[1].split('</script>')[0]
           new Function(src)
+          assert.ok(html.includes('项目进度跟踪表') && html.includes('协作批注'))
           const core = src.slice(src.indexOf('const moves='),src.indexOf('const $=id=>'))
           const makePeer = new Function('sessionStorage',core+'\nreturn {roomController, makeCode}')
           function storage(){
@@ -35,13 +36,14 @@ jobs:
           }
           const peers = Array.from({length:5},()=>makePeer(storage()))
           const code = peers[0].makeCode()
-          const controllers=[],states=[],errors=[],online=[]
+          const controllers=[],states=[],errors=[],online=[],chats=[],outbox=[]
           const wait = ms=>new Promise(ok=>setTimeout(ok,ms))
           
           function open(i) {
             controllers[i]=peers[i].roomController(code,i===0,'Test '+i,'data',{
               show(s,slot){ states[i]={s,slot} },
               signal(ok){online[i]=ok},
+              chat(log,pending){chats[i]=log;outbox[i]=pending},
               error(e){errors[i]=e}
             })
           }
@@ -67,6 +69,17 @@ jobs:
             assert.equal(new Set(states.map(o=>o.slot)).size,4)
             open(4)
             await until('no fifth player',()=>errors[4]=== '房间已满，或这局已经开始')
+            const logAll=fn=>[0,1,2,3].every(i=>chats[i]&&fn(chats[i],i))
+            assert.ok(controllers[0].say('开始讨论'))
+            await until('host to all seated participants',()=>logAll(lines=>lines.length===1))
+            assert.ok(!controllers[1].say('   '))
+            for(let i=1;i<=3;i++)assert.ok(controllers[i].say('朋友'+i+' <test> 🙂'))
+            await until('concurrent messages delivered once in order',()=>logAll(lines=>lines.length===4)&&outbox.slice(0,4).every(q=>q.length===0))
+            for(let i=0;i<4;i++){
+              assert.equal(chats[i].filter(x=>x.mine).length,1)
+              assert.deepEqual(chats[i].map(x=>x.text),chats[0].map(x=>x.text))
+            }
+            assert.equal(chats[4],undefined)
             controllers[4].close()
             for(let i=1;i<=3;i++)act(i,'ready',true)
             await until('everybody ready',()=>all(s=>s.players.every(p=>p.ready)))
@@ -75,9 +88,12 @@ jobs:
             let old=states[2].slot
             controllers[2].close()
             await until('disconnected',()=>!states[0].s.players[old].online)
-            states[2]=null
+            states[2]=null;chats[2]=[]
             open(2)
             await until('reconnected to same seat',()=>states[2]?.slot===old&&all(s=>s.players[old].online))
+            assert.ok(controllers[2].say('已返回'))
+            await until('chat available after rejoining',()=>logAll(lines=>lines.at(-1)?.text==='已返回'))
+            assert.equal(chats[2].length,1)
             for(let i=0;i<4;i++)act(i,'submit',i===1?[90,7,50]:[1200,3,6])
             await phase('reveal')
             const w=states[1].slot
@@ -86,6 +102,7 @@ jobs:
             for(let k=0;k<3;k++){
               await phase('choose')
               const a=states.findIndex(o=>o&&o.slot===states[0].s.order[k])
+              assert.ok(controllers[a].say('进度'+k))
               act(a,'attack',k)
               await phase('prepare')
               act(1,'go')
@@ -100,7 +117,8 @@ jobs:
             act(0,'return')
             await phase('lobby')
             assert.ok(all(s=>s.round===2))
-            console.log('PASS four encrypted clients, rejoin, three challenges, results and rematch')
+            await until('chat retained during match and rematch',()=>logAll(lines=>lines.slice(-3).map(x=>x.text).join('')==='进度0进度1进度2'))
+            console.log('PASS four encrypted clients, concurrent chat, rejoin, three challenges, results and rematch')
           }
           test().then(()=>process.exit(0)).catch(e=>{ console.error(e.message);process.exit(1) })
           TEST
