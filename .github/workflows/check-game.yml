@@ -29,7 +29,7 @@ jobs:
           new Function(src)
           assert.ok(html.includes('项目进度跟踪表') && html.includes('协作批注'))
           const core = src.slice(src.indexOf('const moves='),src.indexOf('const $=id=>'))
-          const makePeer = new Function('sessionStorage',core+'\nreturn {roomController, makeCode}')
+          const makePeer = new Function('sessionStorage','localStorage',core+'\nreturn {roomController, makeCode}')
           function storage(){
             const data = new Map()
             return {getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
@@ -44,18 +44,19 @@ jobs:
             const header=Buffer.concat([u(side),u(side),Buffer.from([8,2,0,0,0])])
             return 'data:image/png;base64,'+Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),chunk('IDAT',deflateSync(rgb)),chunk('IEND',Buffer.alloc(0))]).toString('base64')
           }
-          const peers = Array.from({length:5},()=>makePeer(storage()))
+          const profiles = Array.from({length:5},()=>storage())
+          const peers = profiles.map(profile=>makePeer(storage(),profile))
           const code = peers[0].makeCode()
           const controllers=[],states=[],errors=[],online=[],chats=[],outbox=[]
           const wait = ms=>new Promise(ok=>setTimeout(ok,ms))
           
-          function open(i) {
-            controllers[i]=peers[i].roomController(code,i===0,'Test '+i,'data',{
+          function open(i,ticket='',alias='Test '+i,automatic=false) {
+            controllers[i]=peers[i].roomController(code,i===0,alias,'data',{
               show(s,slot){ states[i]={s,slot} },
               signal(ok){online[i]=ok},
               chat(log,pending){chats[i]=log;outbox[i]=pending},
               error(e){errors[i]=e}
-            })
+            },ticket,automatic)
           }
           function act(i,type,v){controllers[i].act({type,v},states[i].s)}
           async function until(label,fn,limit=18000){
@@ -76,6 +77,12 @@ jobs:
             await until('host subscribed',()=>online[0],25000)
             for(let i=1;i<=3;i++)open(i)
             await until('four seats synchronized',()=>all(s=>s.players.length===4),30000)
+            assert.equal(new Set(states.map(o=>o.slot)).size,4)
+            controllers[3].close()
+            states[3]=null
+            await until('lobby immediately releases a departed seat',()=>states[0].s.players.length===3)
+            open(3)
+            await until('lobby allows immediate rejoin',()=>all(s=>s.players.length===4&&s.players.every(p=>p.online)))
             assert.equal(new Set(states.map(o=>o.slot)).size,4)
             open(4)
             await until('no fifth player',()=>errors[4]=== '房间已满，或这局已经开始')
@@ -111,12 +118,30 @@ jobs:
             controllers[2].close()
             await until('disconnected',()=>!states[0].s.players[old].online)
             states[2]=null;chats[2]=[]
-            open(2)
+            peers[2]=makePeer(storage(),profiles[2])
+            open(2,'','different auto alias',true)
             await until('reconnected to same seat',()=>states[2]?.slot===old&&all(s=>s.players[old].online))
             assert.ok(controllers[2].say('已返回'))
             await until('chat available after rejoining',()=>logAll(lines=>lines.at(-1)?.text==='已返回'))
             assert.equal(chats[2].length,1)
-            for(let i=0;i<4;i++)act(i,'submit',i===1?[90,7,50]:[1200,3,6])
+            const oldThree=states[3].slot
+            act(3,'submit',[1200,3,6])
+            await until('answer registered before reconnect',()=>all(s=>s.submitted[oldThree]))
+            controllers[3].close()
+            states[3]=null;chats[3]=[]
+            await until('offline seat protected during play',()=>!states[0].s.players[oldThree].online)
+            const token=controllers[0].issue(oldThree)
+            assert.ok(token&&controllers[0].issue(0)==='')
+            peers[3]=makePeer(storage(),storage())
+            open(3,token,'new device')
+            await until('one-time link on a different device restores seat and submitted answer',()=>states[3]?.slot===oldThree&&all(s=>s.players.length===4&&s.players[oldThree].online&&s.submitted[oldThree]))
+            assert.equal(states[3].s.players[oldThree].name,'Test 3')
+            errors[4]=''
+            open(4,token)
+            await until('used rejoin link rejected',()=>errors[4]?.includes('已失效'))
+            controllers[4].close()
+            assert.equal(chats[4],undefined)
+            for(let i=0;i<3;i++)act(i,'submit',i===1?[90,7,50]:[1200,3,6])
             await phase('reveal')
             const w=states[1].slot
             assert.ok(all(s=>s.winner===w&&s.scores[w]===9))
