@@ -34,6 +34,16 @@ jobs:
             const data = new Map()
             return {getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
           }
+          function samplePng(side){
+            const {deflateSync,crc32}=require('node:zlib')
+            const u=n=>{let b=Buffer.alloc(4);b.writeUInt32BE(n);return b}
+            const chunk=(type,data)=>{const a=Buffer.concat([Buffer.from(type),data]);return Buffer.concat([u(data.length),a,u(crc32(a))])}
+            let rgb=Buffer.alloc((1+side*3)*side)
+            let seed=11
+            for(let j=0;j<rgb.length;j++)if(j%(side*3+1))rgb[j]=(seed=Math.imul(1664525,seed)+1013904223>>>0)>>>24
+            const header=Buffer.concat([u(side),u(side),Buffer.from([8,2,0,0,0])])
+            return 'data:image/png;base64,'+Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),chunk('IDAT',deflateSync(rgb)),chunk('IEND',Buffer.alloc(0))]).toString('base64')
+          }
           const peers = Array.from({length:5},()=>makePeer(storage()))
           const code = peers[0].makeCode()
           const controllers=[],states=[],errors=[],online=[],chats=[],outbox=[]
@@ -80,6 +90,18 @@ jobs:
               assert.deepEqual(chats[i].map(x=>x.text),chats[0].map(x=>x.text))
             }
             assert.equal(chats[4],undefined)
+            const photo=samplePng(107)
+            assert.ok(photo.length>32000)
+            assert.equal(controllers[1].say('', 'https://invalid.example/photo'),false)
+            assert.equal(controllers[1].say('',photo+'0'.repeat(240000)),false)
+            assert.ok(controllers[1].say('',photo))
+            await until('guest image received byte-for-byte by all four seats',()=>logAll(lines=>lines.at(-1)?.photo===photo),30000)
+            assert.ok(controllers[0].say('附图测试',photo))
+            await until('host image with caption delivered to all members',()=>logAll(lines=>lines.length===6&&lines.at(-1).text==='附图测试'&&lines.at(-1).photo===photo),30000)
+            assert.ok(controllers[2].say('收到图片'))
+            await until('text still works after pictures',()=>logAll(lines=>lines.length===7&&lines.at(-1).text==='收到图片'))
+            assert.equal(chats[4],undefined)
+            console.log('PASS chat pictures and captions')
             controllers[4].close()
             for(let i=1;i<=3;i++)act(i,'ready',true)
             await until('everybody ready',()=>all(s=>s.players.every(p=>p.ready)))
